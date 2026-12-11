@@ -22,13 +22,13 @@ class TeacherRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
+            'phone' => [
                 'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($teacherId ? User::find($this->route('teacher')?->user_id)?->id : null),
+                'string',
+                'max:20',
+                'regex:/^(\+62|62|0)8[1-9][0-9]{6,11}$/',
+                Rule::unique('users', 'phone')->ignore($teacherId ? User::find($this->route('teacher')?->user_id)?->id : null),
             ],
-            'password' => $this->isMethod('post') ? ['required', 'string', 'min:8', 'confirmed'] : ['nullable', 'string', 'min:8', 'confirmed'],
             'major_id' => ['nullable', 'integer', Rule::exists('majors', 'id')],
             'is_homeroom' => ['boolean'],
             'is_head_of_major' => ['boolean'],
@@ -39,10 +39,9 @@ class TeacherRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama guru wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.unique' => 'Email sudah digunakan.',
-            'password.required' => 'Kata sandi wajib diisi.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.regex' => 'Format nomor telepon Indonesia tidak valid.',
+            'phone.unique' => 'Nomor telepon sudah digunakan.',
             'major_id.exists' => 'Jurusan tidak valid.',
         ];
     }

@@ -4,8 +4,7 @@ import GuestLayout from '@/Layouts/GuestLayout.vue';
 import { ref } from 'vue';
 
 const form = useForm({
-  email: '',
-  password: '',
+  phone: '',
   remember: false,
 });
 
@@ -29,36 +28,20 @@ const submit = () => {
         <Head title="Masuk" />
 
         <div>
-          <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
+          <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon</label>
           <div class="mt-1">
             <input
-              id="email"
-              v-model="form.email"
-              type="email"
-              autocomplete="email"
+              id="phone"
+              v-model="form.phone"
+              type="tel"
+              autocomplete="tel"
+              inputmode="tel"
               required
               class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.email }"
-              placeholder="Masukkan email"
+              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.phone }"
+              placeholder="Contoh: 08123456789"
             />
-            <div v-if="errors.email" class="mt-1 text-sm text-red-600">{{ errors.email }}</div>
-          </div>
-        </div>
-
-        <div>
-          <label for="password" class="block text-sm font-medium text-gray-700">Kata Sandi</label>
-          <div class="mt-1">
-            <input
-              id="password"
-              v-model="form.password"
-              type="password"
-              autocomplete="current-password"
-              required
-              class="appearance-none relative block w-full px-3 py-2 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.password }"
-              placeholder="Masukkan kata sandi"
-            />
-            <div v-if="errors.password" class="mt-1 text-sm text-red-600">{{ errors.password }}</div>
+            <div v-if="errors.phone" class="mt-1 text-sm text-red-600">{{ errors.phone }}</div>
           </div>
         </div>
 

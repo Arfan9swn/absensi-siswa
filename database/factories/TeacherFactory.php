@@ -8,8 +8,6 @@ use App\Models\Major;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
 
 /**
  * @extends Factory<Teacher>
@@ -22,7 +20,6 @@ class TeacherFactory extends Factory
     {
         $user = User::factory()->create([
             'role' => 'guru',
-            'password' => Hash::make('password'),
         ]);
 
         return [

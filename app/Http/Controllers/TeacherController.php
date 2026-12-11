@@ -7,8 +7,6 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TeacherRequest;
 use App\Models\Major;
 use App\Models\Teacher;
-use App\Models\User;
-use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -44,12 +42,10 @@ class TeacherController extends Controller
         $this->authorize('create', Teacher::class);
 
         $validated = $request->validated();
-        $password = $validated['password'] ?? 'password';
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($password),
+            'phone' => $validated['phone'],
             'role' => 'guru',
         ]);
 
@@ -83,8 +79,7 @@ class TeacherController extends Controller
 
         $teacher->user->update([
             'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'] ? Hash::make($validated['password']) : $teacher->user->password,
+            'phone' => $validated['phone'],
         ]);
 
         $teacher->update([

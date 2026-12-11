@@ -8,7 +8,6 @@ use App\Models\ClassModel;
 use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 
 /**
  * @extends Factory<Student>
@@ -21,7 +20,6 @@ class StudentFactory extends Factory
     {
         $user = User::factory()->create([
             'role' => 'siswa',
-            'password' => Hash::make('password'),
         ]);
 
         $class = ClassModel::inRandomOrder()->first() ?? ClassModel::factory()->create();

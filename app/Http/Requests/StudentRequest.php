@@ -23,13 +23,13 @@ class StudentRequest extends FormRequest
 
         return [
             'name' => ['required', 'string', 'max:255'],
-            'email' => [
+            'phone' => [
                 'required',
-                'email',
-                'max:255',
-                Rule::unique('users', 'email')->ignore($userId),
+                'string',
+                'max:20',
+                'regex:/^(\+62|62|0)8[1-9][0-9]{6,11}$/',
+                Rule::unique('users', 'phone')->ignore($userId),
             ],
-            'password' => $this->isMethod('post') ? ['required', 'string', 'min:8', 'confirmed'] : ['nullable', 'string', 'min:8', 'confirmed'],
             'class_id' => ['required', 'integer', Rule::exists('classes', 'id')],
             'nis' => [
                 'required',
@@ -44,10 +44,9 @@ class StudentRequest extends FormRequest
     {
         return [
             'name.required' => 'Nama siswa wajib diisi.',
-            'email.required' => 'Email wajib diisi.',
-            'email.unique' => 'Email sudah digunakan.',
-            'password.required' => 'Kata sandi wajib diisi.',
-            'password.confirmed' => 'Konfirmasi kata sandi tidak cocok.',
+            'phone.required' => 'Nomor telepon wajib diisi.',
+            'phone.regex' => 'Format nomor telepon Indonesia tidak valid.',
+            'phone.unique' => 'Nomor telepon sudah digunakan.',
             'class_id.required' => 'Kelas wajib dipilih.',
             'class_id.exists' => 'Kelas tidak valid.',
             'nis.required' => 'NIS wajib diisi.',
