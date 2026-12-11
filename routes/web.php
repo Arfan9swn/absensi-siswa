@@ -1,5 +1,54 @@
 <?php
 
+use App\Http\Controllers\AttendanceController;
+use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\ClassController;
+use App\Http\Controllers\DashboardController;
+use App\Http\Controllers\MajorController;
+use App\Http\Controllers\ScheduleController;
+use App\Http\Controllers\StudentController;
+use App\Http\Controllers\SubjectController;
+use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
 
-Route::inertia('/', 'Welcome')->name('home');
+Route::get('/', fn () => redirect()->route('login'));
+
+Route::middleware('guest')->group(function () {
+    Route::get('login', [LoginController::class, 'create'])->name('login');
+    Route::post('login', [LoginController::class, 'store']);
+});
+
+Route::middleware('auth')->group(function () {
+    Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
+
+    Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+
+    // Admin only routes
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('majors', MajorController::class);
+        Route::resource('classes', ClassController::class);
+        Route::resource('teachers', TeacherController::class);
+        Route::resource('students', StudentController::class);
+        Route::resource('subjects', SubjectController::class);
+        Route::resource('schedules', ScheduleController::class);
+    });
+
+    // Attendance routes (guru, admin)
+    Route::middleware('role:admin,guru')->group(function () {
+        Route::get('attendance', [AttendanceController::class, 'index'])->name('attendance.index');
+        Route::get('attendance/{schedule}/create', [AttendanceController::class, 'create'])->name('attendance.create');
+        Route::post('attendance/{schedule}', [AttendanceController::class, 'store'])->name('attendance.store');
+        Route::get('attendance/{schedule}/edit', [AttendanceController::class, 'edit'])->name('attendance.edit');
+        Route::get('attendance/recap', [AttendanceController::class, 'recap'])->name('attendance.recap');
+    });
+
+    // Student attendance history
+    Route::middleware('role:siswa')->group(function () {
+        Route::get('attendance/history', [AttendanceController::class, 'studentHistory'])->name('attendance.history');
+    });
+
+    // Admin attendance recap
+    Route::middleware('role:admin')->group(function () {
+        Route::get('attendance/recap', [AttendanceController::class, 'recap'])->name('attendance.recap.admin');
+    });
+});
