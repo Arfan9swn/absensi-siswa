@@ -3,13 +3,7 @@ import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 interface RecapItem {
-  student: {
-    id: number;
-    name: string;
-    nis: string;
-    class: string;
-    major: string;
-  };
+  student: { id: number; name: string; nis: string; class: string; major: string };
   total_sessions: number;
   hadir: number;
   izin: number;
@@ -20,20 +14,26 @@ interface RecapItem {
   percentage: number;
 }
 
-interface Schedule {
-  id: number;
-  class: { name: string; major: { code: string; name: string } };
-  subject: { name: string };
-}
-
 const props = defineProps<{
   recap: RecapItem[];
   start_date: string;
   end_date: string;
-  schedules: Schedule[];
 }>();
 
-const statusLabels: Record<string, string> = {
+const exportCsv = () => {
+  const headers = ['NIS', 'Nama Siswa', 'Kelas', 'Jurusan', 'Total Sesi', 'Hadir', 'Izin', 'Sakit', 'Dispen', 'Tanpa Keterangan', 'Persentase'];
+  const rows = props.recap.map((r) => [
+    r.student.nis,
+    r.student.name,
+    r.student.class,
+    r.student.major,
+    r.total_sessions,
+    r.hadir,
+    r.izin,
+    r.sakit,
+    r.dispen,
+    r.tanpa_keterangan,
+    `${r.percentage}%`,
 
 <template>
   <AppLayout title="Rekap Absensi">
@@ -45,8 +45,30 @@ const statusLabels: Record<string, string> = {
           <h1 class="text-2xl font-bold text-gray-900">Rekap Absensi</h1>
           <p class="text-gray-600 mt-1">Laporan kehadiran siswa</p>
         </div>
+        <button
+          @click="exportCsv"
+          :disabled="recap.length === 0"
+          class="text-indigo-600 hover:text-indigo-900 text-sm font-medium flex items-center gap-1"
+        >
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+          </svg>
+          Export CSV
+        </button>
       </div>
-
+  ]);
+  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `rekap_absensi_${props.start_date}_sampai_${props.end_date}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+</script>
       <!-- Date Filter -->
       <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
         <div class="px-6 py-4">
@@ -75,6 +97,9 @@ const statusLabels: Record<string, string> = {
               </div>
             </div>
           </form>
+        </div>
+      </div>
+
       <!-- Recap Table -->
       <div class="bg-white shadow overflow-hidden sm:rounded-lg">
         <div class="px-6 py-4 border-b border-gray-200">
@@ -128,12 +153,3 @@ const statusLabels: Record<string, string> = {
     </template>
   </AppLayout>
 </template>
-        </div>
-      </div>
-  tanpa_keterangan: 'Tanpa Keterangan',
-  masuk: 'Masuk',
-  izin: 'Izin',
-  sakit: 'Sakit',
-  dispen: 'Dispen',
-};
-</script>

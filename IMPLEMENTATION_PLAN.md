@@ -48,9 +48,9 @@
 - [x] Overall attendance percentage
 
 ## Phase 7: Reports & Exports
-- [ ] Admin attendance reports with filters
-- [ ] Teacher attendance reports
-- [ ] CSV export functionality
+- [x] Admin attendance reports with filters
+- [x] Teacher attendance reports
+- [x] CSV export functionality
 
 ## Phase 8: Seeders & Demo Data
 - [x] Create factories for all models
