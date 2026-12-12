@@ -64,5 +64,5 @@
 - [ ] Final verification (requires DB)
 
 ## Phase 10: Documentation
-- [ ] Update README with installation steps
+- [x] Update README with installation steps
 - [x] Commit all changes with atomic commits
