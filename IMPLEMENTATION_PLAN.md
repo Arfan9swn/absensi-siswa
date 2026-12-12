@@ -43,9 +43,9 @@
 - [ ] Teacher attendance reports
 
 ## Phase 6: Student Features
-- [ ] Student Dashboard with attendance summary
-- [ ] Attendance history/recap per subject
-- [ ] Overall attendance percentage
+- [x] Student Dashboard with attendance summary
+- [x] Attendance history/recap per subject
+- [x] Overall attendance percentage
 
 ## Phase 7: Reports & Exports
 - [ ] Admin attendance reports with filters
