@@ -1,34 +1,52 @@
 <script setup lang="ts">
 import { Head, Link, usePage } from '@inertiajs/vue3';
-import { onBeforeUnmount, ref } from 'vue';
+import { computed, ref } from 'vue';
+import HomeIcon from '@/Components/Icons/HomeIcon.vue';
+import BuildingOfficeIcon from '@/Components/Icons/BuildingOfficeIcon.vue';
+import AcademicCapIcon from '@/Components/Icons/AcademicCapIcon.vue';
+import UserGroupIcon from '@/Components/Icons/UserGroupIcon.vue';
+import UsersIcon from '@/Components/Icons/UsersIcon.vue';
+import BookOpenIcon from '@/Components/Icons/BookOpenIcon.vue';
+import CalendarDaysIcon from '@/Components/Icons/CalendarDaysIcon.vue';
+import ClipboardDocumentCheckIcon from '@/Components/Icons/ClipboardDocumentCheckIcon.vue';
+import ChartBarIcon from '@/Components/Icons/ChartBarIcon.vue';
+import ClockIcon from '@/Components/Icons/ClockIcon.vue';
+import XMarkIcon from '@/Components/Icons/XMarkIcon.vue';
+import Bars3Icon from '@/Components/Icons/Bars3Icon.vue';
+import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
+import ArrowRightOnRectangleIcon from '@/Components/Icons/ArrowRightOnRectangleIcon.vue';
 
 const page = usePage();
-const user = page.props.auth?.user;
+const user = computed(() => page.props.auth?.user);
 const sidebarOpen = ref(false);
 
 const navigation = [
-  { name: 'Dashboard', href: route('dashboard'), icon: HomeIcon, roles: ['admin', 'guru', 'siswa'] },
-  { name: 'Jurusan', href: route('majors.index'), icon: BuildingOfficeIcon, roles: ['admin'] },
-  { name: 'Kelas', href: route('classes.index'), icon: AcademicCapIcon, roles: ['admin'] },
-  { name: 'Guru', href: route('teachers.index'), icon: UserGroupIcon, roles: ['admin'] },
-  { name: 'Siswa', href: route('students.index'), icon: UsersIcon, roles: ['admin', 'guru'] },
-  { name: 'Mata Pelajaran', href: route('subjects.index'), icon: BookOpenIcon, roles: ['admin'] },
-  { name: 'Jadwal', href: route('schedules.index'), icon: CalendarDaysIcon, roles: ['admin', 'guru', 'siswa'] },
-  { name: 'Absensi', href: route('attendance.index'), icon: ClipboardDocumentCheckIcon, roles: ['admin', 'guru'] },
-  { name: 'Rekap', href: route('attendance.recap'), icon: ChartBarIcon, roles: ['admin', 'guru'] },
-  { name: 'Riwayat', href: route('attendance.history'), icon: ClockIcon, roles: ['siswa'] },
-  { name: 'Profil', href: route('profile.edit'), icon: UserCircleIcon, roles: ['admin', 'guru', 'siswa'] },
+  { name: 'Dashboard', href: '/dashboard', icon: HomeIcon, roles: ['admin', 'guru', 'siswa'] },
+  { name: 'Jurusan', href: '/majors', icon: BuildingOfficeIcon, roles: ['admin'] },
+  { name: 'Kelas', href: '/classes', icon: AcademicCapIcon, roles: ['admin'] },
+  { name: 'Guru', href: '/teachers', icon: UserGroupIcon, roles: ['admin'] },
+  { name: 'Siswa', href: '/students', icon: UsersIcon, roles: ['admin', 'guru'] },
+  { name: 'Mata Pelajaran', href: '/subjects', icon: BookOpenIcon, roles: ['admin'] },
+  { name: 'Jadwal', href: '/schedules', icon: CalendarDaysIcon, roles: ['admin', 'guru', 'siswa'] },
+  { name: 'Absensi', href: '/attendance', icon: ClipboardDocumentCheckIcon, roles: ['admin', 'guru'] },
+  { name: 'Rekap', href: '/attendance/recap', icon: ChartBarIcon, roles: ['admin', 'guru'] },
+  { name: 'Riwayat', href: '/attendance/history', icon: ClockIcon, roles: ['siswa'] },
 ];
 
-const filteredNavigation = navigation.filter((item) => item.roles.includes(user?.role || ''));
+const pageTitle = computed(() => (page.props.title as string) || 'Absensi Siswa');
+
+const filteredNavigation = computed(() =>
+  navigation.filter((item) => item.roles.includes(user.value?.role || ''))
+);
 
 const logout = () => {
-  document.getElementById('logout-form')?.submit();
+  const form = document.getElementById('logout-form') as HTMLFormElement | null;
+  form?.submit();
 };
 </script>
 
 <template>
-  <Head :title="$page.props.title || 'Absensi Siswa'" />
+  <Head :title="pageTitle" />
   <div class="min-h-screen bg-gray-100">
     <!-- Sidebar for mobile -->
     <div
@@ -47,7 +65,7 @@ const logout = () => {
       aria-label="Sidebar"
     >
       <div class="flex h-16 items-center justify-between px-6 border-b border-gray-200">
-        <Link :href="route('dashboard')" class="flex items-center gap-2">
+        <Link :href="'/dashboard'" class="flex items-center gap-2">
           <HomeIcon class="w-8 h-8 text-indigo-600" />
           <span class="text-xl font-bold text-indigo-600">Absensi Siswa</span>
         </Link>
@@ -84,7 +102,7 @@ const logout = () => {
             <p class="text-xs text-gray-500 capitalize">{{ user?.role }}</p>
           </div>
         </div>
-        <form id="logout-form" @submit.prevent="logout" method="POST" :action="route('logout')" class="mt-4">
+        <form id="logout-form" @submit.prevent="logout" method="POST" :action="'/logout'" class="mt-4">
           <button
             type="submit"
             class="w-full flex items-center justify-center gap-2 px-3 py-2 text-sm font-medium text-gray-700 bg-gray-100 rounded-lg hover:bg-gray-200 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"

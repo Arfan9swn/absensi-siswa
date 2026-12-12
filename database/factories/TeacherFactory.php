@@ -21,7 +21,6 @@ class TeacherFactory extends Factory
     {
         $user = User::factory()->create([
             'role' => 'guru',
-            'password' => Hash::make('password'),
         ]);
 
         return [

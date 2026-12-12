@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\StoreLoginRequest;
+use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
@@ -15,12 +17,10 @@ class LoginController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('Auth/Login', [
-            'canResetPassword' => false,
-        ]);
+        return Inertia::render('Auth/Login');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreLoginRequest $request): RedirectResponse
     {
         $request->validate([
             'email' => ['required', 'email'],
@@ -36,6 +36,8 @@ class LoginController extends Controller
                 'email' => 'Email atau kata sandi tidak valid.',
             ])->onlyInput('email');
         }
+
+        Auth::login($user);
 
         $request->session()->regenerate();
 

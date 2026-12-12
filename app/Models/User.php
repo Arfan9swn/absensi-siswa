@@ -16,18 +16,15 @@ use Illuminate\Support\Carbon;
 /**
  * @property int $id
  * @property string $name
- * @property string $email
+ * @property string $phone
  * @property string $role
- * @property Carbon|null $email_verified_at
- * @property string $password
- * @property string|null $remember_token
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
  * @property-read Teacher|null $teacher
  * @property-read Student|null $student
  */
-#[Fillable(['name', 'email', 'password', 'role'])]
-#[Hidden(['password', 'remember_token'])]
+#[Fillable(['name', 'phone', 'role'])]
+#[Hidden([])]
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -35,10 +32,7 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return [
-            'email_verified_at' => 'datetime',
-            'password' => 'hashed',
-        ];
+        return [];
     }
 
     public function teacher(): HasOne

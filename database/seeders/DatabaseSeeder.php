@@ -8,7 +8,6 @@ use App\Models\Major;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
 class DatabaseSeeder extends Seeder
 {
@@ -24,8 +23,7 @@ class DatabaseSeeder extends Seeder
     {
         return User::factory()->admin()->create([
             'name' => 'Admin Sekolah',
-            'email' => 'admin@sekolah.id',
-            'password' => Hash::make('password123'),
+            'phone' => '081234567890',
         ]);
     }
 

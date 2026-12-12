@@ -78,12 +78,10 @@ class StudentController extends Controller
         $this->authorize('create', Student::class);
 
         $validated = $request->validated();
-        $password = $validated['password'] ?? 'password';
 
         $user = User::create([
             'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => Hash::make($password),
+            'phone' => $validated['phone'],
             'role' => 'siswa',
         ]);
 
@@ -127,8 +125,7 @@ class StudentController extends Controller
 
         $student->user->update([
             'name' => $validated['name'],
-            'email' => $validated['email'],
-            'password' => $validated['password'] ? Hash::make($validated['password']) : $student->user->password,
+            'phone' => $validated['phone'],
         ]);
 
         $student->update([
