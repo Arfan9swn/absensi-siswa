@@ -20,7 +20,7 @@ interface Student {
 const props = defineProps<{
   summary: Summary;
   percentage: number;
-  student: Student;
+  student: Student | null;
 }>();
 </script>
 
@@ -35,7 +35,7 @@ const props = defineProps<{
       </div>
 
       <!-- Student Info -->
-      <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
+      <div v-if="student" class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
         <div class="px-6 py-4 border-b border-gray-200">
           <h2 class="text-lg font-semibold text-gray-900">Profil Siswa</h2>
         </div>
@@ -43,19 +43,19 @@ const props = defineProps<{
           <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div class="sm:col-span-2">
               <dt class="text-sm font-medium text-gray-500">Nama</dt>
-              <dd class="text-sm font-medium text-gray-900">{{ props.student.name }}</dd>
+              <dd class="text-sm font-medium text-gray-900">{{ student.name }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">NIS</dt>
-              <dd class="text-sm font-medium text-gray-900">{{ props.student.nis }}</dd>
+              <dd class="text-sm font-medium text-gray-900">{{ student.nis }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Kelas</dt>
-              <dd class="text-sm font-medium text-gray-900">{{ props.student.class }}</dd>
+              <dd class="text-sm font-medium text-gray-900">{{ student.class }}</dd>
             </div>
             <div>
               <dt class="text-sm font-medium text-gray-500">Jurusan</dt>
-              <dd class="text-sm font-medium text-gray-900">{{ props.student.major }}</dd>
+              <dd class="text-sm font-medium text-gray-900">{{ student.major }}</dd>
             </div>
           </dl>
         </div>

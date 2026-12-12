@@ -122,42 +122,43 @@ class DashboardController extends Controller
     {
         $user = request()->user();
 
-        if (! $user->student) {
-            return Inertia::render('Dashboard/Siswa', [
-                'summary' => [],
-                'percentage' => 0,
-            ]);
-        }
+        $student = null;
+        $summary = [];
+        $percentage = 0;
 
-        $startOfMonth = now()->startOfMonth()->toDateString();
-        $endOfMonth = now()->toDateString();
+        if ($user->student) {
+            $startOfMonth = now()->startOfMonth()->toDateString();
+            $endOfMonth = now()->toDateString();
 
-        $attendances = Attendance::where('student_id', $user->student->id)
-            ->whereBetween('date', [$startOfMonth, $endOfMonth])
-            ->get();
+            $attendances = Attendance::where('student_id', $user->student->id)
+                ->whereBetween('date', [$startOfMonth, $endOfMonth])
+                ->get();
 
-        $summary = [
-            'masuk' => $attendances->where('status', 'masuk')->count(),
-            'izin' => $attendances->where('status', 'izin')->count(),
-            'sakit' => $attendances->where('status', 'sakit')->count(),
-            'dispen' => $attendances->where('status', 'dispen')->count(),
-            'tanpa_keterangan' => $attendances->where('status', 'tanpa_keterangan')->count(),
-        ];
+            $summary = [
+                'masuk' => $attendances->where('status', 'masuk')->count(),
+                'izin' => $attendances->where('status', 'izin')->count(),
+                'sakit' => $attendances->where('status', 'sakit')->count(),
+                'dispen' => $attendances->where('status', 'dispen')->count(),
+                'tanpa_keterangan' => $attendances->where('status', 'tanpa_keterangan')->count(),
+            ];
 
-        $total = array_sum($summary);
-        $percentage = $total > 0
-            ? round((($summary['masuk'] + $summary['izin'] + $summary['sakit'] + $summary['dispen']) / $total) * 100, 1)
-            : 0;
+            $total = array_sum($summary);
+            $percentage = $total > 0
+                ? round((($summary['masuk'] + $summary['izin'] + $summary['sakit'] + $summary['dispen']) / $total) * 100, 1)
+                : 0;
 
-        return Inertia::render('Dashboard/Siswa', [
-            'summary' => $summary,
-            'percentage' => $percentage,
-            'student' => [
+            $student = [
                 'name' => $user->student->user->name,
                 'nis' => $user->student->nis,
                 'class' => $user->student->class->name ?? '-',
                 'major' => $user->student->class->major->name ?? '-',
-            ],
+            ];
+        }
+
+        return Inertia::render('Dashboard/Siswa', [
+            'summary' => $summary,
+            'percentage' => $percentage,
+            'student' => $student,
         ]);
     }
 }
