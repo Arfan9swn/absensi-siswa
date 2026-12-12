@@ -29,11 +29,11 @@
 ## Phase 4: Admin Features
 - [x] CRUD Jurusan (Majors)
 - [x] CRUD Kelas (Classes)
-- [ ] CRUD Guru (Teachers)
-- [ ] CRUD Siswa (Students)
-- [ ] Assign Wali Kelas / Ketua Jurusan
-- [ ] CRUD Mata Pelajaran (Subjects)
-- [ ] CRUD Jadwal (Schedules)
+- [x] CRUD Guru (Teachers)
+- [x] CRUD Siswa (Students)
+- [x] Assign Wali Kelas / Ketua Jurusan
+- [x] CRUD Mata Pelajaran (Subjects)
+- [x] CRUD Jadwal (Schedules)
 - [x] Admin Dashboard with statistics
 
 ## Phase 5: Teacher Features
