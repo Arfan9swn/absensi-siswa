@@ -3,9 +3,9 @@ import { Head, useForm, Link } from '@inertiajs/vue3';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
 
-const form = useForm<{ name: string; phone: string }>({
-  name: '',
-  phone: '',
+const form = useForm<{ identifier: string; password: string }>({
+  identifier: '',
+  password: '',
 });
 
 const errors = form.errors;
@@ -31,42 +31,55 @@ const submit = () => {
           <p class="mt-2 text-gray-600">Selamat datang kembali !</p>
         </div>
 
-        <!-- Nama field -->
+        <!-- Identifier field (NIS/NIP) -->
         <div class="space-y-2">
-          <label for="name" class="block text-sm font-medium text-gray-700">Nama</label>
+          <label for="identifier" class="block text-sm font-medium text-gray-700">NIS / NIP</label>
           <div class="relative">
             <UserCircleIcon class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
-              id="name"
-              v-model="form.name"
+              id="identifier"
+              v-model="form.identifier"
               type="text"
-              autocomplete="name"
+              autocomplete="identifier"
               required
               class="appearance-none relative block w-full pl-10 pr-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.name }"
-              placeholder="Masukkan nama anda..."
+              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.identifier }"
+              placeholder="Masukkan NIS atau NIP..."
             />
-            <div v-if="errors.name" class="mt-1 text-sm text-red-600">{{ errors.name }}</div>
+            <div v-if="errors.identifier" class="mt-1 text-sm text-red-600">{{ errors.identifier }}</div>
           </div>
         </div>
 
-        <!-- Nomor Telepon field -->
+        <!-- Password field -->
         <div class="space-y-2">
-          <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon</label>
+          <label for="password" class="block text-sm font-medium text-gray-700">Password</label>
           <div class="relative">
+            <UserCircleIcon class="w-4 h-4 text-gray-400 absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
             <input
-              id="phone"
-              v-model="form.phone"
-              type="tel"
-              autocomplete="tel"
-              inputmode="tel"
+              id="password"
+              v-model="form.password"
+              type="password"
+              autocomplete="current-password"
               required
               class="appearance-none relative block w-full pl-10 pr-3 py-2.5 border border-gray-300 placeholder-gray-500 text-gray-900 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500"
-              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.phone }"
-              placeholder="Contoh: 08123456789"
+              :class="{ 'border-red-500 focus:ring-red-500 focus:border-red-500': errors.password }"
+              placeholder="Masukkan password..."
             />
-            <div v-if="errors.phone" class="mt-1 text-sm text-red-600">{{ errors.phone }}</div>
+            <div v-if="errors.password" class="mt-1 text-sm text-red-600">{{ errors.password }}</div>
           </div>
+        </div>
+
+        <!-- Remember me checkbox -->
+        <div class="space-y-1">
+          <input
+            type="checkbox"
+            id="remember"
+            v-model="form.remember"
+            class="peer cursor-pointer rounded border border-gray-300 w-4 h-4 bg-gray-50 peer-checked:bg-indigo-600 peer:focus-visible:outline-none peer:focus-visible:ring-2 peer:focus-visible:ring-indigo-500"
+          />
+          <label for="remember" class="text-sm font-medium text-gray-600 uppercase tracking-wider">
+            Ingat saya
+          </label>
         </div>
 
         <!-- Submit button -->
@@ -83,7 +96,12 @@ const submit = () => {
 
         <!-- Footer -->
         <div class="pt-6 text-center text-sm text-gray-600">
-          Tidak memiliki akun? <Link :href="'/login'" class="font-medium text-yellow-500 hover:text-yellow-400">Masuk saja</Link>
+          <p v-if="form.errors.identifier">
+            NIS/NIP atau password salah.
+          </p>
+          <p v-if="!form.errors.identifier">
+            Tidak memiliki akun? <a href="/login" class="font-medium text-yellow-500 hover:text-yellow-400">Daftar Akun Siswa</a>
+          </p>
         </div>
       </form>
     </template>

@@ -70,6 +70,8 @@ class User extends Authenticatable
             'siswa' => 'Siswa',
         };
     }
+
+    public function teacher(): HasOne
     {
         return $this->hasOne(Teacher::class, 'user_id');
     }
@@ -99,7 +101,7 @@ class User extends Authenticatable
         return in_array($this->role, $roles);
     }
 
-    public function get isBlocked(): bool
+    public function isBlocked(): bool
     {
         return $this->must_change_password === true;
     }

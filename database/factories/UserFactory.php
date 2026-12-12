@@ -19,13 +19,18 @@ class UserFactory extends Factory
         return [
             'name' => fake()->name(),
             'phone' => fake()->phoneNumber(),
+            'identifier' => fake()->unique()->numerify('#############'),
+            'identifier_type' => 'nis',
             'role' => 'siswa',
+            'password' => bcrypt('secret'),
         ];
     }
 
     public function admin(): static
     {
         return $this->state(fn (array $attributes) => [
+            'identifier' => '198001012005011001',
+            'identifier_type' => 'nip',
             'role' => 'admin',
         ]);
     }
@@ -33,6 +38,8 @@ class UserFactory extends Factory
     public function guru(): static
     {
         return $this->state(fn (array $attributes) => [
+            'identifier' => '198502022010012002',
+            'identifier_type' => 'nip',
             'role' => 'guru',
         ]);
     }
@@ -40,6 +47,8 @@ class UserFactory extends Factory
     public function siswa(): static
     {
         return $this->state(fn (array $attributes) => [
+            'identifier' => fake()->unique()->numerify('################'),
+            'identifier_type' => 'nis',
             'role' => 'siswa',
         ]);
     }
