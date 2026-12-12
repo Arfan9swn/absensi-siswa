@@ -16,28 +16,27 @@ class StoreLoginRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required', 'string', 'max:255'],
-            'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[1-9][0-9]{6,11}$/'],
+            'identifier' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'string', 'min:8'],
+            'remember' => ['sometimes', 'boolean'],
         ];
     }
 
     public function messages(): array
     {
         return [
-            'name.required' => 'Nama wajib diisi.',
-            'name.string' => 'Nama harus berupa teks.',
-            'name.max' => 'Nama tidak boleh lebih dari 255 karakter.',
-            'phone.required' => 'Nomor telepon wajib diisi.',
-            'phone.string' => 'Nomor telepon harus berupa teks.',
-            'phone.regex' => 'Format nomor telepon Indonesia tidak valid.',
+            'identifier.required' => 'NIS/NIP wajib diisi.',
+            'password.required' => 'Password wajib diisi.',
+            'identifier.max' => 'NIS/NIP terlalu panjang.',
+            'password.min' => 'Password minimal 8 karakter.',
         ];
     }
 
     public function attributes(): array
     {
         return [
-            'name' => 'nama',
-            'phone' => 'nomor telepon',
+            'identifier' => 'NIS/NIP',
+            'password' => 'password',
         ];
     }
 }
