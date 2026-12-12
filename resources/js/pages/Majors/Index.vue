@@ -44,13 +44,13 @@ const editModal = (major: Major) => {
 
 const submit = () => {
   if (isCreating.value) {
-    form.post(route('majors.store'), {
+    form.post('/majors', {
       onSuccess: () => {
         isCreating.value = false;
       },
     });
   } else if (editingMajor.value) {
-    form.put(route('majors.update', editingMajor.value.id), {
+    form.put('/majors/' + editingMajor.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingMajor.value = null;
@@ -61,12 +61,12 @@ const submit = () => {
 
 const confirmDelete = (major: Major) => {
   if (confirm(`Yakin ingin menghapus jurusan ${major.name}?`)) {
-    router.delete(route('majors.destroy', major.id));
+    router.delete('/majors/' + major.id);
   }
 };
 
 const searchMajors = () => {
-  router.get(route('majors.index'), { search: search.value }, {
+  router.get('/majors', { search: search.value }, {
     preserveScroll: true,
     replace: true,
   });
@@ -151,14 +151,14 @@ const searchMajors = () => {
           <div class="flex-1 flex justify-between sm:hidden">
             <button
               v-if="majors.current_page > 1"
-              @click="router.get(route('majors.index'), { page: majors.current_page - 1 }, { preserveScroll: true })"
+              @click="router.get('/majors', { page: majors.current_page - 1 }, { preserveScroll: true })"
               class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
             >
               Previous
             </button>
             <button
               v-if="majors.current_page < majors.last_page"
-              @click="router.get(route('majors.index'), { page: majors.current_page + 1 }, { preserveScroll: true })"
+              @click="router.get('/majors', { page: majors.current_page + 1 }, { preserveScroll: true })"
               class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50"
             >
               Next
@@ -176,7 +176,7 @@ const searchMajors = () => {
               <nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination">
                 <button
                   v-if="majors.current_page > 1"
-                  @click="router.get(route('majors.index'), { page: majors.current_page - 1 }, { preserveScroll: true })"
+                  @click="router.get('/majors', { page: majors.current_page - 1 }, { preserveScroll: true })"
                   class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"
                 >
                   <svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20">
@@ -191,12 +191,12 @@ const searchMajors = () => {
                         ? 'z-10 bg-indigo-50 text-indigo-600 border-indigo-500'
                         : 'text-gray-500 hover:bg-gray-50'
                     ]"
-                    @click="router.get(route('majors.index'), { page: i }, { preserveScroll: true })"
+                    @click="router.get('/majors', { page: i }, { preserveScroll: true })"
                   >
                     {{ i }}
                   </button>
                 </template>
                 <button
                   v-if="majors.current_page < majors.last_page"
-                  @click="router.get(route('majors.index'), { page: majors.current_page + 1 }, { preserveScroll: true })"
+                  @click="router.get('/majors', { page: majors.current_page + 1 }, { preserveScroll: true })"
                   class="relative inline-flex items-center px-2 py-2
