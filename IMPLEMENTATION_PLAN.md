@@ -37,9 +37,9 @@
 - [x] Admin Dashboard with statistics
 
 ## Phase 5: Teacher Features
-- [ ] Teacher Dashboard with today's schedules
-- [ ] Attendance input page per schedule
-- [ ] Attendance correction
+- [x] Teacher Dashboard with today's schedules
+- [x] Attendance input page per schedule
+- [x] Attendance correction
 - [ ] Teacher attendance reports
 
 ## Phase 6: Student Features
