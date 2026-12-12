@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
-import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -101,11 +100,11 @@ const editModal = (schedule: Schedule) => {
 
 const submit = () => {
   if (isCreating.value) {
-    form.post(route('schedules.store'), {
+    form.post('/schedules', {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingSchedule.value) {
-    form.put(route('schedules.update', editingSchedule.value.id), {
+    form.put('/schedules/' + editingSchedule.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingSchedule.value = null;
@@ -116,12 +115,12 @@ const submit = () => {
 
 const confirmDelete = (schedule: Schedule) => {
   if (confirm(`Yakin ingin menghapus jadwal ${schedule.subject.name} untuk kelas ${schedule.class.name}?`)) {
-    router.delete(route('schedules.destroy', schedule.id));
+    router.delete('/schedules/' + schedule.id);
   }
 };
 
 const searchSchedules = () => {
-  router.get(route('schedules.index'), { search: search.value }, {
+  router.get('/schedules', { search: search.value }, {
     preserveScroll: true,
     replace: true,
   });
@@ -181,12 +180,12 @@ const searchSchedules = () => {
         </table>
         <div v-if="schedules.last_page > 1" class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
           <div class="flex-1 flex justify-between sm:hidden">
-            <button v-if="schedules.current_page > 1" @click="router.get(route('schedules.index'), { page: schedules.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</button>
-            <button v-if="schedules.current_page < schedules.last_page" @click="router.get(route('schedules.index'), { page: schedules.current_page + 1 }, { preserveScroll: true })" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</button>
+            <button v-if="schedules.current_page > 1" @click="router.get('/schedules', { page: schedules.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</button>
+            <button v-if="schedules.current_page < schedules.last_page" @click="router.get('/schedules', { page: schedules.current_page + 1 }, { preserveScroll: true })" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</button>
           </div>
           <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div><p class="text-sm text-gray-700">Menampilkan <span class="font-medium">{{ (schedules.current_page - 1) * schedules.per_page + 1 }}</span> sampai <span class="font-medium">{{ Math.min(schedules.current_page * schedules.per_page, schedules.total) }}</span> dari <span class="font-medium">{{ schedules.total }}</span> hasil</p></div>
-            <div><nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination"><button v-if="schedules.current_page > 1" @click="router.get(route('schedules.index'), { page: schedules.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></button><template v-for="i in Math.min(5, schedules.last_page)" :key="i"><button :class="['relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium', i === schedules.current_page ? 'z-10 bg-indigo-50 text-indigo-600 border-indigo-500' : 'text-gray-500 hover:bg-gray-50']" @click="router.get(route('schedules.index'), { page: i }, { preserveScroll: true })">{{ i }}</button></template><button v-if="schedules.current_page < schedules.last_page" @click="router.get(route('schedules.index'), { page: schedules.current_page + 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4-4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></button></nav></div>
+            <div><nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination"><button v-if="schedules.current_page > 1" @click="router.get('/schedules', { page: schedules.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></button><template v-for="i in Math.min(5, schedules.last_page)" :key="i"><button :class="['relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium', i === schedules.current_page ? 'z-10 bg-indigo-50 text-indigo-600 border-indigo-500' : 'text-gray-500 hover:bg-gray-50']" @click="router.get('/schedules', { page: i }, { preserveScroll: true })">{{ i }}</button></template><button v-if="schedules.current_page < schedules.last_page" @click="router.get('/schedules', { page: schedules.current_page + 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4-4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></button></nav></div>
           </div>
         </div>
       </div>

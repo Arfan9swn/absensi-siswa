@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
-import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 interface Schedule {
@@ -41,9 +40,9 @@ const form = useForm({
 });
 
 const submit = () => {
-  form.post(route('attendance.store', props.schedule.id), {
+  form.post('/attendance/' + props.schedule.id, {
     onSuccess: () => {
-      router.get(route('attendance.index'));
+      router.get('/attendance');
     },
   });
 };
@@ -129,7 +128,7 @@ const submit = () => {
           Simpan
         </button>
         <button
-          @click="router.get(route('attendance.index'))"
+          @click="router.get('/attendance')"
           class="mt-3 sm:mt-0 w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto"
         >
           Batal

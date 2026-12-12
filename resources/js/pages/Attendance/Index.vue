@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
-import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 interface Schedule {
@@ -85,7 +84,7 @@ const dayLabels: Record<string, string> = {
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button
-                  @click="router.get(route('attendance.create', schedule.id))"
+                  @click="router.get('/attendance/' + schedule.id + '/create')"
                   class="btn-primary px-4 py-2 text-sm font-medium"
                 >
                   Isi Absensi
@@ -135,7 +134,7 @@ const dayLabels: Record<string, string> = {
               </td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button
-                  @click="router.get(route('attendance.edit', schedule.id))"
+                  @click="router.get('/attendance/' + schedule.id + '/edit')"
                   class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
                 >
                   Edit Absensi
