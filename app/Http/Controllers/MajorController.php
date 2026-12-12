@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MajorRequest;
 use App\Models\Major;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,7 +30,7 @@ class MajorController extends Controller
         return Inertia::render('Majors/Create');
     }
 
-    public function store(MajorRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(MajorRequest $request): RedirectResponse
     {
         $this->authorize('create', Major::class);
 
@@ -47,7 +48,7 @@ class MajorController extends Controller
         ]);
     }
 
-    public function update(MajorRequest $request, Major $major): \Illuminate\Http\RedirectResponse
+    public function update(MajorRequest $request, Major $major): RedirectResponse
     {
         $this->authorize('update', $major);
 
@@ -56,7 +57,7 @@ class MajorController extends Controller
         return redirect()->route('majors.index')->with('success', 'Jurusan berhasil diperbarui.');
     }
 
-    public function destroy(Major $major): \Illuminate\Http\RedirectResponse
+    public function destroy(Major $major): RedirectResponse
     {
         $this->authorize('delete', $major);
 

@@ -9,20 +9,21 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
  * @property int $student_id
  * @property int $schedule_id
- * @property \Illuminate\Support\Carbon $date
+ * @property Carbon $date
  * @property string $status
  * @property int|null $marked_by_teacher_id
  * @property string|null $note
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\Student $student
- * @property-read \App\Models\Schedule $schedule
- * @property-read \App\Models\Teacher|null $markedByTeacher
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Student $student
+ * @property-read Schedule $schedule
+ * @property-read Teacher|null $markedByTeacher
  */
 #[Fillable(['student_id', 'schedule_id', 'date', 'status', 'marked_by_teacher_id', 'note'])]
 class Attendance extends Model

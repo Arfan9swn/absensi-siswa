@@ -16,7 +16,7 @@ class AttendanceRequest extends FormRequest
         $scheduleId = $this->route('schedule')?->id ?? $this->input('schedule_id');
         $schedule = Schedule::find($scheduleId);
 
-        if (!$schedule) {
+        if (! $schedule) {
             return false;
         }
 

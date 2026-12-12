@@ -12,11 +12,11 @@ class RoleMiddleware
 {
     public function handle(Request $request, Closure $next, ...$roles): Response
     {
-        if (!$request->user()) {
+        if (! $request->user()) {
             return redirect()->route('login');
         }
 
-        if (!$request->user()->hasAnyRole(...$roles)) {
+        if (! $request->user()->hasAnyRole(...$roles)) {
             abort(403, 'Akses ditolak. Anda tidak memiliki hak akses untuk halaman ini.');
         }
 

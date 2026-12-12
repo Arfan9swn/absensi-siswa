@@ -6,10 +6,12 @@ namespace App\Models;
 
 use Database\Factories\ScheduleFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
 /**
  * @property int $id
@@ -17,14 +19,14 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
  * @property int $subject_id
  * @property int $teacher_id
  * @property string $day
- * @property \Illuminate\Support\Carbon $start_time
- * @property \Illuminate\Support\Carbon $end_time
- * @property \Illuminate\Support\Carbon|null $created_at
- * @property \Illuminate\Support\Carbon|null $updated_at
- * @property-read \App\Models\ClassModel $class
- * @property-read \App\Models\Subject $subject
- * @property-read \App\Models\Teacher $teacher
- * @property-read \Illuminate\Database\Eloquent\Collection<int, \App\Models\Attendance> $attendances
+ * @property Carbon $start_time
+ * @property Carbon $end_time
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read ClassModel $class
+ * @property-read Subject $subject
+ * @property-read Teacher $teacher
+ * @property-read Collection<int, Attendance> $attendances
  */
 #[Fillable(['class_id', 'subject_id', 'teacher_id', 'day', 'start_time', 'end_time'])]
 class Schedule extends Model
