@@ -33,8 +33,16 @@ class ScheduleController extends Controller
 
         $schedules = $query->paginate(15);
 
+        $classes = ClassModel::with('major')->orderBy('name')->get(['id', 'name', 'major_id']);
+        $subjects = Subject::orderBy('name')->get(['id', 'code', 'name']);
+        $teachers = Teacher::with('user')->orderBy('user_id')->get(['id', 'user_id'])
+            ->map(fn ($t) => ['id' => $t->id, 'name' => $t->user->name]);
+
         return Inertia::render('Schedules/Index', [
             'schedules' => $schedules,
+            'classes' => $classes,
+            'subjects' => $subjects,
+            'teachers' => $teachers,
         ]);
     }
 
