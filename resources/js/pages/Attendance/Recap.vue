@@ -72,7 +72,7 @@ const exportCsv = () => {
       <!-- Date Filter -->
       <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
         <div class="px-6 py-4">
-          <form @submit.prevent="router.get('/attendance/recap', { start_date, end_date }, { preserveScroll: true })">
+          <form @submit.prevent="router.get(route('attendance.recap'), { start_date, end_date }, { preserveScroll: true })">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>

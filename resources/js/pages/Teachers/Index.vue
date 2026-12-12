@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -67,11 +68,11 @@ const editModal = (teacher: Teacher) => {
 
 const submit = () => {
   if (isCreating.value) {
-    form.post('/teachers', {
+    form.post(route('teachers.store'), {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingTeacher.value) {
-    form.put('/teachers/' + editingTeacher.value.id, {
+    form.put(route('teachers.update', editingTeacher.value.id), {
       onSuccess: () => {
         isEditing.value = false;
         editingTeacher.value = null;
@@ -82,12 +83,12 @@ const submit = () => {
 
 const confirmDelete = (teacher: Teacher) => {
   if (confirm(`Yakin ingin menghapus guru ${teacher.user.name}?`)) {
-    router.delete('/teachers/' + teacher.id);
+    router.delete(route('teachers.destroy', teacher.id));
   }
 };
 
 const searchTeachers = () => {
-  router.get('/teachers', { search: search.value }, {
+  router.get(route('teachers.index'), { search: search.value }, {
     preserveScroll: true,
     replace: true,
   });
@@ -154,12 +155,12 @@ const searchTeachers = () => {
 
         <div v-if="teachers.last_page > 1" class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6">
           <div class="flex-1 flex justify-between sm:hidden">
-            <button v-if="teachers.current_page > 1" @click="router.get('/teachers', { page: teachers.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</button>
-            <button v-if="teachers.current_page < teachers.last_page" @click="router.get('/teachers', { page: teachers.current_page + 1 }, { preserveScroll: true })" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</button>
+            <button v-if="teachers.current_page > 1" @click="router.get(route('teachers.index'), { page: teachers.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</button>
+            <button v-if="teachers.current_page < teachers.last_page" @click="router.get(route('teachers.index'), { page: teachers.current_page + 1 }, { preserveScroll: true })" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</button>
           </div>
           <div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between">
             <div><p class="text-sm text-gray-700">Menampilkan <span class="font-medium">{{ (teachers.current_page - 1) * teachers.per_page + 1 }}</span> sampai <span class="font-medium">{{ Math.min(teachers.current_page * teachers.per_page, teachers.total) }}</span> dari <span class="font-medium">{{ teachers.total }}</span> hasil</p></div>
-            <div><nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination"><button v-if="teachers.current_page > 1" @click="router.get('/teachers', { page: teachers.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.
+            <div><nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination"><button v-if="teachers.current_page > 1" @click="router.get(route('teachers.index'), { page: teachers.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.
 
       <!-- Create/Edit Modal -->
       <div v-if="isCreating || isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isCreating = false; isEditing = false; editingTeacher = null">
