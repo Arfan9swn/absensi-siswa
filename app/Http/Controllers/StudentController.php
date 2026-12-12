@@ -8,6 +8,7 @@ use App\Http\Requests\StudentRequest;
 use App\Models\ClassModel;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
@@ -33,8 +34,20 @@ class StudentController extends Controller
 
         $students = $query->latest()->paginate(15);
 
+        $classes = collect();
+        if ($user->isAdmin()) {
+            $classes = ClassModel::with('major')->orderBy('name')->get(['id', 'name', 'major_id']);
+        } elseif ($user->isGuru() && $user->teacher) {
+            if ($user->teacher->is_homeroom) {
+                $classes = ClassModel::where('homeroom_teacher_id', $user->teacher->id)->get(['id', 'name', 'major_id']);
+            } elseif ($user->teacher->is_head_of_major && $user->teacher->major_id) {
+                $classes = ClassModel::where('major_id', $user->teacher->major_id)->get(['id', 'name', 'major_id']);
+            }
+        }
+
         return Inertia::render('Students/Index', [
             'students' => $students,
+            'classes' => $classes,
         ]);
     }
 
@@ -60,7 +73,7 @@ class StudentController extends Controller
         ]);
     }
 
-    public function store(StudentRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(StudentRequest $request): RedirectResponse
     {
         $this->authorize('create', Student::class);
 
@@ -106,7 +119,7 @@ class StudentController extends Controller
         ]);
     }
 
-    public function update(StudentRequest $request, Student $student): \Illuminate\Http\RedirectResponse
+    public function update(StudentRequest $request, Student $student): RedirectResponse
     {
         $this->authorize('update', $student);
 
@@ -126,7 +139,7 @@ class StudentController extends Controller
         return redirect()->route('students.index')->with('success', 'Siswa berhasil diperbarui.');
     }
 
-    public function destroy(Student $student): \Illuminate\Http\RedirectResponse
+    public function destroy(Student $student): RedirectResponse
     {
         $this->authorize('delete', $student);
 
