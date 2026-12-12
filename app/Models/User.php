@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use CastsStringAttribute;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -23,8 +24,10 @@ use Illuminate\Support\Carbon;
  * @property-read Teacher|null $teacher
  * @property-read Student|null $student
  */
-#[Fillable(['name', 'phone', 'role'])]
-#[Hidden([])]
+#[Fillable(['name', 'identifier', 'identifier_type', 'password', 'role', 'must_change_password'])]
+#[Hidden(['password'])]
+
+
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
@@ -32,10 +35,41 @@ class User extends Authenticatable
 
     protected function casts(): array
     {
-        return [];
+        return [
+            'must_change_password' => 'boolean',
+        ];
     }
 
-    public function teacher(): HasOne
+    public function identifier(): CastsStringAttribute
+    {
+        return new CastsStringAttribute(function () {
+            return $this->getAttribute('identifier');
+        });
+    }
+
+    public function isUsingNis(): bool
+    {
+        return $this->identifier_type === 'nis';
+    }
+
+    public function isUsingNip(): bool
+    {
+        return $this->identifier_type === 'nip';
+    }
+
+    public function getIdentifierLabelAttribute(): string
+    {
+        return $this->isUsingNis() ? 'NIS' : 'NIP';
+    }
+
+    public function getRoleLabelAttribute(): string
+    {
+        return match ($this->role) {
+            'admin' => 'Admin',
+            'guru' => 'Guru',
+            'siswa' => 'Siswa',
+        };
+    }
     {
         return $this->hasOne(Teacher::class, 'user_id');
     }
@@ -63,5 +97,10 @@ class User extends Authenticatable
     public function hasAnyRole(...$roles): bool
     {
         return in_array($this->role, $roles);
+    }
+
+    public function get isBlocked(): bool
+    {
+        return $this->must_change_password === true;
     }
 }
