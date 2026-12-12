@@ -61,7 +61,7 @@
 - [x] Feature tests for critical paths (written, requires SQLite ext to run)
 - [x] Run migrations and seeders
 - [x] Frontend build and linting
-- [ ] Final verification (requires DB)
+- [ ] Final verification
 
 ## Phase 10: Documentation
 - [x] Update README with installation steps

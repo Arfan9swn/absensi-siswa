@@ -8,12 +8,15 @@ use App\Http\Requests\AttendanceRequest;
 use App\Models\Attendance;
 use App\Models\Schedule;
 use App\Models\Student;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class AttendanceController extends Controller
 {
+    use AuthorizesRequests;
+
     public function index(): Response
     {
         $this->authorize('viewAny', Attendance::class);
@@ -102,7 +105,7 @@ class AttendanceController extends Controller
         ]);
     }
 
-    public function store(AttendanceRequest $request): RedirectResponse
+    public function store(AttendanceRequest $request, Schedule $schedule): RedirectResponse
     {
         $validated = $request->validated();
         $date = $validated['date'];

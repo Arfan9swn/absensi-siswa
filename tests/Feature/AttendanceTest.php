@@ -114,7 +114,7 @@ test('dashboard loads for admin', function () {
 
     $response = $this->get(route('dashboard'));
     $response->assertOk();
-    $response->assertInertia(fn ($page) => $page->component('Dashboard/Admin'));
+    $response->assertInertia(fn ($page) => $page->component('Dashboard/Index'));
 });
 
 test('dashboard loads for guru', function () {

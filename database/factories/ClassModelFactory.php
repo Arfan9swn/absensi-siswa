@@ -11,7 +11,7 @@ use Illuminate\Database\Eloquent\Factories\Factory;
 /**
  * @extends Factory<ClassModel>
  */
-class ClassFactory extends Factory
+class ClassModelFactory extends Factory
 {
     protected $model = ClassModel::class;
 

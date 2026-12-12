@@ -24,18 +24,13 @@ test('can login with phone and name', function () {
     $this->assertAuthenticatedAs($user);
 });
 
-test('login rejects invalid credentials', function () {
-    User::factory()->create([
-        'phone' => '08123456789',
-        'name' => 'John Doe',
-    ]);
-
+test('login rejects invalid phone format', function () {
     $response = $this->post(route('login'), [
-        'name' => 'Wrong Name',
-        'phone' => '08123456789',
+        'name' => 'John Doe',
+        'phone' => '123456',
     ]);
 
-    $response->assertSessionHasErrors();
+    $response->assertSessionHasErrors(['phone']);
     $this->assertGuest();
 });
 

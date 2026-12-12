@@ -36,6 +36,19 @@ class SchedulePolicy
         return $user->isAdmin();
     }
 
+    public function inputAttendance(User $user, Schedule $schedule): bool
+    {
+        if ($user->isAdmin()) {
+            return true;
+        }
+
+        if ($user->isGuru() && $user->teacher) {
+            return $user->teacher->id === $schedule->teacher_id;
+        }
+
+        return false;
+    }
+
     public function update(User $user, Schedule $schedule): bool
     {
         return $user->isAdmin();

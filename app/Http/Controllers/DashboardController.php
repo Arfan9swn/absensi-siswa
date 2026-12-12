@@ -32,6 +32,8 @@ class DashboardController extends Controller
 
     private function adminDashboard(): Response
     {
+        $user = request()->user();
+
         $stats = [
             'total_students' => Student::count(),
             'total_teachers' => Teacher::count(),
@@ -46,9 +48,26 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return Inertia::render('Dashboard/Admin', [
-            'stats' => $stats,
-            'recentSchedules' => $recentSchedules,
+        return Inertia::render('Dashboard/Index', [
+            'stats' => array_merge($stats, [
+                'total_schedules' => Schedule::count(),
+                'today_attendance' => [
+                    'filled' => 0,
+                    'pending' => 0,
+                ],
+                'my_classes' => 0,
+                'my_schedules_today' => 0,
+                'my_attendance_this_month' => [
+                    'total' => 0,
+                    'hadir' => 0,
+                    'percentage' => 0,
+                ],
+            ]),
+            'user' => [
+                'name' => $user->name,
+                'role' => $user->role,
+            ],
+            'recent_schedules' => $recentSchedules,
         ]);
     }
 
