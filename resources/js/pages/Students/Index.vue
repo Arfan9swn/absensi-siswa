@@ -202,4 +202,3 @@ const searchStudents = () => {
     </template>
   </AppLayout>
 </template>
-      </div>

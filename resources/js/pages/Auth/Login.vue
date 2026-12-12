@@ -2,7 +2,6 @@
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
-import LockIcon from '@/Components/Icons/LockIcon.vue';
 
 const form = useForm<{ name: string; phone: string }>({
   name: '',

@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { ref } from 'vue';
 
 interface RecapItem {
   student: { id: number; name: string; nis: string; class: string; major: string };
@@ -20,6 +21,9 @@ const props = defineProps<{
   end_date: string;
 }>();
 
+const formStartDate = ref(props.start_date);
+const formEndDate = ref(props.end_date);
+
 const exportCsv = () => {
   const headers = ['NIS', 'Nama Siswa', 'Kelas', 'Jurusan', 'Total Sesi', 'Hadir', 'Izin', 'Sakit', 'Dispen', 'Tanpa Keterangan', 'Persentase'];
   const rows = props.recap.map((r) => [
@@ -34,6 +38,19 @@ const exportCsv = () => {
     r.dispen,
     r.tanpa_keterangan,
     `${r.percentage}%`,
+  ]);
+  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+  const link = document.createElement('a');
+  const url = URL.createObjectURL(blob);
+  link.setAttribute('href', url);
+  link.setAttribute('download', `rekap_absensi_${props.start_date}_sampai_${props.end_date}.csv`);
+  link.style.visibility = 'hidden';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+};
+</script>
 
 <template>
   <AppLayout title="Rekap Absensi">
@@ -56,28 +73,16 @@ const exportCsv = () => {
           Export CSV
         </button>
       </div>
-  ]);
-  const csvContent = [headers.join(','), ...rows.map((r) => r.join(','))].join('\n');
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
-  const link = document.createElement('a');
-  const url = URL.createObjectURL(blob);
-  link.setAttribute('href', url);
-  link.setAttribute('download', `rekap_absensi_${props.start_date}_sampai_${props.end_date}.csv`);
-  link.style.visibility = 'hidden';
-  document.body.appendChild(link);
-  link.click();
-  document.body.removeChild(link);
-};
-</script>
+
       <!-- Date Filter -->
       <div class="bg-white shadow overflow-hidden sm:rounded-lg mb-6">
         <div class="px-6 py-4">
-          <form @submit.prevent="router.get('/attendance/recap', { start_date, end_date }, { preserveScroll: true })">
+          <form @submit.prevent="router.get('/attendance/recap', { start_date: formStartDate, end_date: formEndDate }, { preserveScroll: true })">
             <div class="grid grid-cols-1 gap-4 sm:grid-cols-4">
               <div>
                 <label class="block text-sm font-medium text-gray-700">Dari Tanggal</label>
                 <input
-                  v-model="start_date"
+                  v-model="formStartDate"
                   type="date"
                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
@@ -85,7 +90,7 @@ const exportCsv = () => {
               <div>
                 <label class="block text-sm font-medium text-gray-700">Sampai Tanggal</label>
                 <input
-                  v-model="end_date"
+                  v-model="formEndDate"
                   type="date"
                   class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm"
                 />
