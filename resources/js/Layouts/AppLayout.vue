@@ -27,10 +27,9 @@ const navigation = [
   { name: 'Guru', href: '/teachers', icon: UserGroupIcon, roles: ['admin'] },
   { name: 'Siswa', href: '/students', icon: UsersIcon, roles: ['admin', 'guru'] },
   { name: 'Mata Pelajaran', href: '/subjects', icon: BookOpenIcon, roles: ['admin'] },
-  { name: 'Jadwal', href: '/schedules', icon: CalendarDaysIcon, roles: ['admin', 'guru', 'siswa'] },
+  { name: 'Jadwal', href: '/schedules', icon: CalendarDaysIcon, roles: ['admin', 'guru'] },
   { name: 'Absensi', href: '/attendance', icon: ClipboardDocumentCheckIcon, roles: ['admin', 'guru'] },
   { name: 'Rekap', href: '/attendance/recap', icon: ChartBarIcon, roles: ['admin', 'guru'] },
-  { name: 'Riwayat', href: '/attendance/history', icon: ClockIcon, roles: ['siswa'] },
 ];
 
 const pageTitle = computed(() => (page.props.title as string) || 'Absensi Siswa');
