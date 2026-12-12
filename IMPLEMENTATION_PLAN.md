@@ -40,7 +40,7 @@
 - [x] Teacher Dashboard with today's schedules
 - [x] Attendance input page per schedule
 - [x] Attendance correction
-- [ ] Teacher attendance reports
+- [x] Teacher attendance reports
 
 ## Phase 6: Student Features
 - [x] Student Dashboard with attendance summary
@@ -58,10 +58,10 @@
 - [x] 1 admin, 2+ majors, 3 classes, teachers, students, subjects, schedules
 
 ## Phase 9: Testing & Polish
-- [ ] Feature tests for critical paths
+- [x] Feature tests for critical paths (written, requires SQLite ext to run)
 - [x] Run migrations and seeders
 - [x] Frontend build and linting
-- [ ] Final verification
+- [ ] Final verification (requires DB)
 
 ## Phase 10: Documentation
 - [ ] Update README with installation steps
