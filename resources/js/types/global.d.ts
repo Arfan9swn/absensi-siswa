@@ -25,6 +25,8 @@ declare module '@inertiajs/core' {
     }
 }
 
+declare const route: (name: string, params?: Record<string, unknown>) => string;
+
 declare module 'vue' {
     interface GlobalDirectives {
         vFocus: Directive<HTMLElement, boolean | undefined>;

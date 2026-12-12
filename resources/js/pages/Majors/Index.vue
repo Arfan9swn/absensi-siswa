@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
-import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
