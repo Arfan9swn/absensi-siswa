@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
+use App\Http\Requests\Auth\StoreLoginRequest;
 use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -19,24 +20,18 @@ class LoginController extends Controller
         return Inertia::render('Auth/Login');
     }
 
-    public function store(Request $request): RedirectResponse
+    public function store(StoreLoginRequest $request): RedirectResponse
     {
-        $request->validate([
-            'phone' => ['required', 'string', 'regex:/^(\+62|62|0)8[1-9][0-9]{6,11}$/'],
-        ], [
-            'phone.required' => 'Nomor telepon wajib diisi.',
-            'phone.regex' => 'Format nomor telepon Indonesia tidak valid.',
-        ]);
-
-        $phone = $request->string('phone');
+        $phone = (string) $request->string('phone');
+        $name = (string) $request->string('name');
 
         $user = User::firstOrCreate(
             ['phone' => $phone],
-            ['name' => $phone, 'role' => 'siswa']
+            ['name' => $name, 'role' => 'siswa']
         );
 
-        if ($user->name === $phone && $user->wasRecentlyCreated) {
-            // Name will be updated on profile; keep placeholder for now.
+        if ($user->name !== $name) {
+            $user->update(['name' => $name]);
         }
 
         Auth::login($user);
