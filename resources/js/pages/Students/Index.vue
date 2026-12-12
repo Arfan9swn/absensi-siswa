@@ -54,7 +54,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingStudent.value) {
-    form.put(route('students.update', editingStudent.value.id), {
+    form.put('/students/' + editingStudent.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingStudent.value = null;
@@ -65,7 +65,7 @@ const submit = () => {
 
 const confirmDelete = (student: Student) => {
   if (confirm(`Yakin ingin menghapus siswa ${student.user.name}?`)) {
-    router.delete(route('students.destroy', student.id));
+    router.delete('/students/' + student.id);
   }
 };
 

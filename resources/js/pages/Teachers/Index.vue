@@ -71,7 +71,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingTeacher.value) {
-    form.put(route('teachers.update', editingTeacher.value.id), {
+    form.put('/teachers/' + editingTeacher.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingTeacher.value = null;
@@ -82,7 +82,7 @@ const submit = () => {
 
 const confirmDelete = (teacher: Teacher) => {
   if (confirm(`Yakin ingin menghapus guru ${teacher.user.name}?`)) {
-    router.delete(route('teachers.destroy', teacher.id));
+    router.delete('/teachers/' + teacher.id);
   }
 };
 

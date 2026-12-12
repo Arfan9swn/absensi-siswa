@@ -100,14 +100,14 @@ const isToday = (day: string): boolean => {
               </span>
               <button
                 v-if="!schedule.is_weekend && !schedule.is_filled"
-                @click="router.get(route('attendance.create', schedule.id))"
+                @click="router.get('/attendance/' + schedule.id + '/create')"
                 class="btn-primary px-4 py-2 text-sm font-medium"
               >
                 Isi Absensi
               </button>
               <button
                 v-else-if="!schedule.is_weekend && schedule.is_filled"
-                @click="router.get(route('attendance.edit', schedule.id))"
+                @click="router.get('/attendance/' + schedule.id + '/edit')"
                 class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
               >
                 Edit Absensi

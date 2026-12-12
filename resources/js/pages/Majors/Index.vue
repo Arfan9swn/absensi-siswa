@@ -50,7 +50,7 @@ const submit = () => {
       },
     });
   } else if (editingMajor.value) {
-    form.put(route('majors.update', editingMajor.value.id), {
+    form.put('/majors/' + editingMajor.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingMajor.value = null;
@@ -61,7 +61,7 @@ const submit = () => {
 
 const confirmDelete = (major: Major) => {
   if (confirm(`Yakin ingin menghapus jurusan ${major.name}?`)) {
-    router.delete(route('majors.destroy', major.id));
+    router.delete('/majors/' + major.id);
   }
 };
 

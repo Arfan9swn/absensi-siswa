@@ -104,7 +104,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingSchedule.value) {
-    form.put(route('schedules.update', editingSchedule.value.id), {
+    form.put('/schedules/' + editingSchedule.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingSchedule.value = null;
@@ -115,7 +115,7 @@ const submit = () => {
 
 const confirmDelete = (schedule: Schedule) => {
   if (confirm(`Yakin ingin menghapus jadwal ${schedule.subject.name} untuk kelas ${schedule.class.name}?`)) {
-    router.delete(route('schedules.destroy', schedule.id));
+    router.delete('/schedules/' + schedule.id);
   }
 };
 

@@ -48,7 +48,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingSubject.value) {
-    form.put(route('subjects.update', editingSubject.value.id), {
+    form.put('/subjects/' + editingSubject.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingSubject.value = null;
@@ -59,7 +59,7 @@ const submit = () => {
 
 const confirmDelete = (subject: Subject) => {
   if (confirm(`Yakin ingin menghapus mata pelajaran ${subject.name}?`)) {
-    router.delete(route('subjects.destroy', subject.id));
+    router.delete('/subjects/' + subject.id);
   }
 };
 

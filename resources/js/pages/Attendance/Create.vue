@@ -37,7 +37,7 @@ const form = useForm({
 });
 
 const submit = () => {
-  form.post(route('attendance.store', props.schedule.id), {
+  form.post('/attendance/' + props.schedule.id, {
     onSuccess: () => {
       router.get(route('attendance.index'));
     },
