@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -48,7 +49,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingSubject.value) {
-    form.put('/subjects/' + editingSubject.value.id, {
+    form.put(route('subjects.update', editingSubject.value.id), {
       onSuccess: () => {
         isEditing.value = false;
         editingSubject.value = null;
@@ -59,7 +60,7 @@ const submit = () => {
 
 const confirmDelete = (subject: Subject) => {
   if (confirm(`Yakin ingin menghapus mata pelajaran ${subject.name}?`)) {
-    router.delete('/subjects/' + subject.id);
+    router.delete(route('subjects.destroy', subject.id));
   }
 };
 

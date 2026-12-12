@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 interface Schedule {
@@ -100,14 +101,14 @@ const isToday = (day: string): boolean => {
               </span>
               <button
                 v-if="!schedule.is_weekend && !schedule.is_filled"
-                @click="router.get('/attendance/' + schedule.id + '/create')"
+                @click="router.get(route('attendance.create', schedule.id))"
                 class="btn-primary px-4 py-2 text-sm font-medium"
               >
                 Isi Absensi
               </button>
               <button
                 v-else-if="!schedule.is_weekend && schedule.is_filled"
-                @click="router.get('/attendance/' + schedule.id + '/edit')"
+                @click="router.get(route('attendance.edit', schedule.id))"
                 class="text-indigo-600 hover:text-indigo-900 text-sm font-medium"
               >
                 Edit Absensi

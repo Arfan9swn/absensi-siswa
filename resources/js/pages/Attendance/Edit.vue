@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 interface Schedule {
@@ -40,7 +41,7 @@ const form = useForm({
 });
 
 const submit = () => {
-  form.post('/attendance/' + props.schedule.id, {
+  form.post(route('attendance.store', props.schedule.id), {
     onSuccess: () => {
       router.get(route('attendance.index'));
     },

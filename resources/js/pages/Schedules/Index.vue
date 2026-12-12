@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -104,7 +105,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingSchedule.value) {
-    form.put('/schedules/' + editingSchedule.value.id, {
+    form.put(route('schedules.update', editingSchedule.value.id), {
       onSuccess: () => {
         isEditing.value = false;
         editingSchedule.value = null;
@@ -115,7 +116,7 @@ const submit = () => {
 
 const confirmDelete = (schedule: Schedule) => {
   if (confirm(`Yakin ingin menghapus jadwal ${schedule.subject.name} untuk kelas ${schedule.class.name}?`)) {
-    router.delete('/schedules/' + schedule.id);
+    router.delete(route('schedules.destroy', schedule.id));
   }
 };
 

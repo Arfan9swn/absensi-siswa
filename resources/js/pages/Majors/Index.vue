@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -50,7 +51,7 @@ const submit = () => {
       },
     });
   } else if (editingMajor.value) {
-    form.put('/majors/' + editingMajor.value.id, {
+    form.put(route('majors.update', editingMajor.value.id), {
       onSuccess: () => {
         isEditing.value = false;
         editingMajor.value = null;
@@ -61,7 +62,7 @@ const submit = () => {
 
 const confirmDelete = (major: Major) => {
   if (confirm(`Yakin ingin menghapus jurusan ${major.name}?`)) {
-    router.delete('/majors/' + major.id);
+    router.delete(route('majors.destroy', major.id));
   }
 };
 

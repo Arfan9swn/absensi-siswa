@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -71,7 +72,7 @@ const submit = () => {
       onSuccess: () => isCreating.value = false,
     });
   } else if (editingTeacher.value) {
-    form.put('/teachers/' + editingTeacher.value.id, {
+    form.put(route('teachers.update', editingTeacher.value.id), {
       onSuccess: () => {
         isEditing.value = false;
         editingTeacher.value = null;
@@ -82,7 +83,7 @@ const submit = () => {
 
 const confirmDelete = (teacher: Teacher) => {
   if (confirm(`Yakin ingin menghapus guru ${teacher.user.name}?`)) {
-    router.delete('/teachers/' + teacher.id);
+    router.delete(route('teachers.destroy', teacher.id));
   }
 };
 

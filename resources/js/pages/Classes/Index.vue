@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import { route } from '@tightenco/ziggy';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -62,12 +63,12 @@ const submit = () => {
   if (isCreating.value) {
     form.post(route('classes.store'), { onSuccess: () => isCreating.value = false });
   } else if (editingClass.value) {
-    form.put('/classes/' + editingClass.value.id, { onSuccess: () => { isEditing.value = false; editingClass.value = null; } });
+    form.put(route('classes.update', editingClass.value.id), { onSuccess: () => { isEditing.value = false; editingClass.value = null; } });
   }
 };
 
 const confirmDelete = (cls: Class) => {
-  if (confirm(`Yakin ingin menghapus kelas ${cls.name}?`)) router.delete('/classes/' + cls.id);
+  if (confirm(`Yakin ingin menghapus kelas ${cls.name}?`)) router.delete(route('classes.destroy', cls.id));
 };
 </script>
 
