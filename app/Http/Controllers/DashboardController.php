@@ -10,7 +10,6 @@ use App\Models\Major;
 use App\Models\Schedule;
 use App\Models\Student;
 use App\Models\Teacher;
-use Illuminate\Support\Carbon;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -57,7 +56,7 @@ class DashboardController extends Controller
     {
         $user = request()->user();
 
-        if (!$user->teacher) {
+        if (! $user->teacher) {
             return Inertia::render('Dashboard/Guru', [
                 'schedules' => [],
                 'today' => now()->toDateString(),
@@ -104,7 +103,7 @@ class DashboardController extends Controller
     {
         $user = request()->user();
 
-        if (!$user->student) {
+        if (! $user->student) {
             return Inertia::render('Dashboard/Siswa', [
                 'summary' => [],
                 'percentage' => 0,

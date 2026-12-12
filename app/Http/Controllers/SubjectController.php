@@ -6,6 +6,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\SubjectRequest;
 use App\Models\Subject;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -29,7 +30,7 @@ class SubjectController extends Controller
         return Inertia::render('Subjects/Create');
     }
 
-    public function store(SubjectRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(SubjectRequest $request): RedirectResponse
     {
         $this->authorize('create', Subject::class);
 
@@ -47,7 +48,7 @@ class SubjectController extends Controller
         ]);
     }
 
-    public function update(SubjectRequest $request, Subject $subject): \Illuminate\Http\RedirectResponse
+    public function update(SubjectRequest $request, Subject $subject): RedirectResponse
     {
         $this->authorize('update', $subject);
 
@@ -56,7 +57,7 @@ class SubjectController extends Controller
         return redirect()->route('subjects.index')->with('success', 'Mata pelajaran berhasil diperbarui.');
     }
 
-    public function destroy(Subject $subject): \Illuminate\Http\RedirectResponse
+    public function destroy(Subject $subject): RedirectResponse
     {
         $this->authorize('delete', $subject);
 

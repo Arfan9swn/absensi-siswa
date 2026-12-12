@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Policies;
 
 use App\Models\Attendance;
+use App\Models\Schedule;
 use App\Models\User;
 
 class AttendancePolicy
@@ -44,7 +45,7 @@ class AttendancePolicy
 
         if ($user->isGuru() && $user->teacher) {
             return $user->teacher->id === $attendance->schedule->teacher_id
-                && !$attendance->schedule->isWeekend()
+                && ! $attendance->schedule->isWeekend()
                 && $attendance->date <= now()->toDateString();
         }
 
@@ -56,7 +57,7 @@ class AttendancePolicy
         return $user->isAdmin();
     }
 
-    public function inputAttendance(User $user, \App\Models\Schedule $schedule): bool
+    public function inputAttendance(User $user, Schedule $schedule): bool
     {
         if ($user->isAdmin()) {
             return true;
@@ -64,7 +65,7 @@ class AttendancePolicy
 
         if ($user->isGuru() && $user->teacher) {
             return $user->teacher->id === $schedule->teacher_id
-                && !$schedule->isWeekend()
+                && ! $schedule->isWeekend()
                 && now()->toDateString() >= $schedule->class->created_at?->toDateString();
         }
 

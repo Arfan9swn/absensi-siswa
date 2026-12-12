@@ -8,6 +8,7 @@ use App\Http\Requests\ClassRequest;
 use App\Models\ClassModel;
 use App\Models\Major;
 use App\Models\Teacher;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -22,8 +23,14 @@ class ClassController extends Controller
             ->latest()
             ->paginate(15);
 
+        $majors = Major::orderBy('code')->get(['id', 'code', 'name']);
+        $teachers = Teacher::with('user')->get(['id', 'user_id', 'is_homeroom'])
+            ->map(fn ($t) => ['id' => $t->id, 'name' => $t->user->name]);
+
         return Inertia::render('Classes/Index', [
             'classes' => $classes,
+            'majors' => $majors,
+            'teachers' => $teachers,
         ]);
     }
 
@@ -41,7 +48,7 @@ class ClassController extends Controller
         ]);
     }
 
-    public function store(ClassRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(ClassRequest $request): RedirectResponse
     {
         $this->authorize('create', ClassModel::class);
 
@@ -65,7 +72,7 @@ class ClassController extends Controller
         ]);
     }
 
-    public function update(ClassRequest $request, ClassModel $class): \Illuminate\Http\RedirectResponse
+    public function update(ClassRequest $request, ClassModel $class): RedirectResponse
     {
         $this->authorize('update', $class);
 
@@ -74,7 +81,7 @@ class ClassController extends Controller
         return redirect()->route('classes.index')->with('success', 'Kelas berhasil diperbarui.');
     }
 
-    public function destroy(ClassModel $class): \Illuminate\Http\RedirectResponse
+    public function destroy(ClassModel $class): RedirectResponse
     {
         $this->authorize('delete', $class);
 

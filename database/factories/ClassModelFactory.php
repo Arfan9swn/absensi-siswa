@@ -6,7 +6,6 @@ namespace Database\Factories;
 
 use App\Models\ClassModel;
 use App\Models\Major;
-use App\Models\Teacher;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 /**

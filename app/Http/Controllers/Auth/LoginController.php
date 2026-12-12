@@ -22,16 +22,19 @@ class LoginController extends Controller
 
     public function store(StoreLoginRequest $request): RedirectResponse
     {
-        $phone = (string) $request->string('phone');
-        $name = (string) $request->string('name');
+        $request->validate([
+            'email' => ['required', 'email'],
+            'password' => ['required', 'string'],
+        ], [
+            'email.required' => 'Email wajib diisi.',
+            'email.email' => 'Format email tidak valid.',
+            'password.required' => 'Kata sandi wajib diisi.',
+        ]);
 
-        $user = User::firstOrCreate(
-            ['phone' => $phone],
-            ['name' => $name, 'role' => 'siswa']
-        );
-
-        if ($user->name !== $name) {
-            $user->update(['name' => $name]);
+        if (! Auth::attempt($request->only('email', 'password'), $request->boolean('remember'))) {
+            return back()->withErrors([
+                'email' => 'Email atau kata sandi tidak valid.',
+            ])->onlyInput('email');
         }
 
         Auth::login($user);

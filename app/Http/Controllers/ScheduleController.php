@@ -9,6 +9,7 @@ use App\Models\ClassModel;
 use App\Models\Schedule;
 use App\Models\Subject;
 use App\Models\Teacher;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -32,8 +33,16 @@ class ScheduleController extends Controller
 
         $schedules = $query->paginate(15);
 
+        $classes = ClassModel::with('major')->orderBy('name')->get(['id', 'name', 'major_id']);
+        $subjects = Subject::orderBy('name')->get(['id', 'code', 'name']);
+        $teachers = Teacher::with('user')->orderBy('user_id')->get(['id', 'user_id'])
+            ->map(fn ($t) => ['id' => $t->id, 'name' => $t->user->name]);
+
         return Inertia::render('Schedules/Index', [
             'schedules' => $schedules,
+            'classes' => $classes,
+            'subjects' => $subjects,
+            'teachers' => $teachers,
         ]);
     }
 
@@ -61,7 +70,7 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function store(ScheduleRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(ScheduleRequest $request): RedirectResponse
     {
         $this->authorize('create', Schedule::class);
 
@@ -95,7 +104,7 @@ class ScheduleController extends Controller
         ]);
     }
 
-    public function update(ScheduleRequest $request, Schedule $schedule): \Illuminate\Http\RedirectResponse
+    public function update(ScheduleRequest $request, Schedule $schedule): RedirectResponse
     {
         $this->authorize('update', $schedule);
 
@@ -104,7 +113,7 @@ class ScheduleController extends Controller
         return redirect()->route('schedules.index')->with('success', 'Jadwal berhasil diperbarui.');
     }
 
-    public function destroy(Schedule $schedule): \Illuminate\Http\RedirectResponse
+    public function destroy(Schedule $schedule): RedirectResponse
     {
         $this->authorize('delete', $schedule);
 

@@ -8,7 +8,7 @@ use App\Http\Requests\AttendanceRequest;
 use App\Models\Attendance;
 use App\Models\Schedule;
 use App\Models\Student;
-use Illuminate\Support\Carbon;
+use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -102,7 +102,7 @@ class AttendanceController extends Controller
         ]);
     }
 
-    public function store(AttendanceRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(AttendanceRequest $request): RedirectResponse
     {
         $validated = $request->validated();
         $date = $validated['date'];
@@ -157,7 +157,7 @@ class AttendanceController extends Controller
                     'status' => $attendance?->status ?? 'tanpa_keterangan',
                     'note' => $attendance?->note,
                     'attendance_id' => $attendance?->id,
-                    'is_new' => !$attendance,
+                    'is_new' => ! $attendance,
                 ];
             });
 
@@ -254,7 +254,7 @@ class AttendanceController extends Controller
     {
         $user = request()->user();
 
-        if (!$user->isSiswa() || !$user->student) {
+        if (! $user->isSiswa() || ! $user->student) {
             abort(403);
         }
 

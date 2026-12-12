@@ -7,6 +7,9 @@ namespace App\Http\Controllers;
 use App\Http\Requests\TeacherRequest;
 use App\Models\Major;
 use App\Models\Teacher;
+use App\Models\User;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
 use Inertia\Response;
 
@@ -21,8 +24,11 @@ class TeacherController extends Controller
             ->latest()
             ->paginate(15);
 
+        $majors = Major::orderBy('code')->get(['id', 'code', 'name']);
+
         return Inertia::render('Teachers/Index', [
             'teachers' => $teachers,
+            'majors' => $majors,
         ]);
     }
 
@@ -37,7 +43,7 @@ class TeacherController extends Controller
         ]);
     }
 
-    public function store(TeacherRequest $request): \Illuminate\Http\RedirectResponse
+    public function store(TeacherRequest $request): RedirectResponse
     {
         $this->authorize('create', Teacher::class);
 
@@ -71,7 +77,7 @@ class TeacherController extends Controller
         ]);
     }
 
-    public function update(TeacherRequest $request, Teacher $teacher): \Illuminate\Http\RedirectResponse
+    public function update(TeacherRequest $request, Teacher $teacher): RedirectResponse
     {
         $this->authorize('update', $teacher);
 
@@ -91,7 +97,7 @@ class TeacherController extends Controller
         return redirect()->route('teachers.index')->with('success', 'Guru berhasil diperbarui.');
     }
 
-    public function destroy(Teacher $teacher): \Illuminate\Http\RedirectResponse
+    public function destroy(Teacher $teacher): RedirectResponse
     {
         $this->authorize('delete', $teacher);
 

@@ -8,6 +8,7 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Carbon;
@@ -19,8 +20,8 @@ use Illuminate\Support\Carbon;
  * @property string $role
  * @property Carbon|null $created_at
  * @property Carbon|null $updated_at
- * @property-read \App\Models\Teacher|null $teacher
- * @property-read \App\Models\Student|null $student
+ * @property-read Teacher|null $teacher
+ * @property-read Student|null $student
  */
 #[Fillable(['name', 'phone', 'role'])]
 #[Hidden([])]
@@ -34,12 +35,12 @@ class User extends Authenticatable
         return [];
     }
 
-    public function teacher(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function teacher(): HasOne
     {
         return $this->hasOne(Teacher::class, 'user_id');
     }
 
-    public function student(): \Illuminate\Database\Eloquent\Relations\HasOne
+    public function student(): HasOne
     {
         return $this->hasOne(Student::class, 'user_id');
     }
