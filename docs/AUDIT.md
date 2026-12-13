@@ -90,7 +90,27 @@ Minor inconsistency; not blocking.
 | Frontend tests (Vitest + Vue Test Utils) | ❌ not installed |
 
 ## 3. Test Coverage
-- 26 passed / 0 failed (112 assertions) after fixes.
-- No frontend tests.
-- Route smoke tests cover all endpoints per role.
+- 31 passed / 0 failed (135 assertions) after fixes.
+- No frontend tests (Vitest not installed).
+- Route smoke tests cover all endpoints per role (RouteTest.php).
+- Production build: `npm run build` ✅ passes.
+
+## 4. Commits Made
+1. `chore(test): setup test environment and audit inventory` — docs/AUDIT.md
+2. `fix: add missing Request import in LoginController destroy` — fixed 500 on logout
+3. `fix: identifier-only login, unique factory identifiers, attendance policy, registration NIS guard` — B1, B2, B3, B4, B7, B10
+4. `fix(registration): link pre-provisioned student instead of duplicate; add role dashboard routes` — registration duplicate key bug + missing dashboard routes
+5. `test(auth,register): identifier-based login, rate limit, pre-provisioned NIS flow` — rewrote AuthTest + RegisterTest
+6. `fix(auth): register AuthServiceProvider and add AuthorizesRequests to CRUD controllers` — policies now work; controllers no longer 500
+7. `fix(routes): remove duplicate attendance/recap route; test(routes): smoke test all endpoints per role` — route conflict + RouteTest.php
+8. `docs(audit): update bug status and coverage after fixes`
+9. `fix: guru scope on student create/update, set identifier+password, allow guru on students routes` — guru scope enforcement + NOT NULL password fix
+10. `test(guru): scope tests for homeroom and head-of-major` — GuruScopeTest.php
+
+## 5. Remaining Risks
+- `password.change.required` route referenced by LoginController does not exist (B5) — users with `must_change_password=true` hit 500.
+- No server-side password strength policy (B6) — only `min:8` enforced; UI has meter but server doesn't enforce.
+- No custom 403 view (B9) — `abort(403)` shows default Symfony error page.
+- Guru scope enforcement exists in controller but route middleware allows gurus on create/store with scope checks in controller.
+
 
