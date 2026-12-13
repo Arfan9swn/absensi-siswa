@@ -12,7 +12,6 @@ it('registers a student and logs them in', function () {
     $response = $this->post('/register/siswa', [
         'name' => 'Siswa Baru',
         'nis' => '2425002',
-        'phone' => '081234567893',
         'class_id' => $class->id,
         'password' => 'password123',
         'confirm_password' => 'password123',
@@ -24,7 +23,6 @@ it('registers a student and logs them in', function () {
         'identifier' => '2425002',
         'identifier_type' => 'nis',
         'role' => 'siswa',
-        'phone' => '081234567893',
     ]);
     $this->assertDatabaseHas('students', [
         'nis' => '2425002',
@@ -36,7 +34,6 @@ it('rejects registration with invalid class', function () {
     $response = $this->post('/register/siswa', [
         'name' => 'Siswa Baru',
         'nis' => '2425003',
-        'phone' => '081234567894',
         'class_id' => 99999,
         'password' => 'password123',
         'confirm_password' => 'password123',

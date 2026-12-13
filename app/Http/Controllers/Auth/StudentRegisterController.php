@@ -32,7 +32,6 @@ class StudentRegisterController extends Controller
         $user = DB::transaction(function () use ($validated): User {
             $user = User::create([
                 'name' => $validated['name'],
-                'phone' => $validated['phone'],
                 'identifier' => $validated['nis'],
                 'identifier_type' => 'nis',
                 'password' => Hash::make($validated['password']),
