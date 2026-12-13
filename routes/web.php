@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\AttendanceController;
 use App\Http\Controllers\Auth\LoginController;
+use App\Http\Controllers\Auth\StudentRegisterController;
 use App\Http\Controllers\ClassController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\MajorController;
@@ -10,6 +11,7 @@ use App\Http\Controllers\StudentController;
 use App\Http\Controllers\SubjectController;
 use App\Http\Controllers\TeacherController;
 use Illuminate\Support\Facades\Route;
+use Inertia\Inertia;
 
 Route::get('/', fn () => redirect()->route('login'));
 
@@ -18,6 +20,8 @@ Route::get('welcome', fn () => inertia('Welcome'))->name('welcome');
 Route::middleware('guest')->group(function () {
     Route::get('login', [LoginController::class, 'create'])->name('login');
     Route::post('login', [LoginController::class, 'store'])->middleware('throttle:5,1');
+    Route::get('register/siswa', [StudentRegisterController::class, 'create'])->name('register.siswa');
+    Route::post('register/siswa', [StudentRegisterController::class, 'store']);
 });
 
 Route::middleware('auth')->group(function () {
