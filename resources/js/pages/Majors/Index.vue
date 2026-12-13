@@ -2,6 +2,8 @@
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
+import DeleteConfirmModal from '@/Components/DeleteConfirmModal.vue';
+import { useErrorStore } from '@/stores/errorStore';
 
 interface Major {
   id: number;
@@ -21,18 +23,18 @@ const props = defineProps<{
 }>();
 
 const search = ref('');
-const isCreating = ref(false);
 const isEditing = ref(false);
 const editingMajor = ref<Major | null>(null);
+const showDeleteModal = ref(false);
+const deletingMajor = ref<Major | null>(null);
 
 const form = useForm({
   code: '',
   name: '',
 });
 
-const createModal = () => {
-  form.reset();
-  isCreating.value = true;
+const createMajor = () => {
+  router.get('/majors/create');
 };
 
 const editModal = (major: Major) => {
@@ -43,26 +45,49 @@ const editModal = (major: Major) => {
 };
 
 const submit = () => {
-  if (isCreating.value) {
-    form.post('/majors', {
-      onSuccess: () => {
-        isCreating.value = false;
-      },
-    });
-  } else if (editingMajor.value) {
+  if (editingMajor.value) {
+    const store = useErrorStore();
     form.put('/majors/' + editingMajor.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingMajor.value = null;
       },
+      onError: (errors) => {
+        store.push({
+          source: 'backend',
+          message: 'Data tidak valid. Periksa kembali isian anda.',
+          code: 'VALIDATION_ERROR',
+          status: 422,
+          route: window.location.pathname,
+          details: errors,
+        });
+      },
     });
   }
 };
 
-const confirmDelete = (major: Major) => {
-  if (confirm(`Yakin ingin menghapus jurusan ${major.name}?`)) {
-    router.delete('/majors/' + major.id);
+const openDeleteModal = (major: Major) => {
+  deletingMajor.value = major;
+  showDeleteModal.value = true;
+};
+
+const confirmDelete = () => {
+  if (deletingMajor.value) {
+    router.delete('/majors/' + deletingMajor.value.id, {
+      onError: () => {
+        const store = useErrorStore();
+        store.push({
+          source: 'backend',
+          message: 'Gagal menghapus jurusan. Data mungkin masih digunakan.',
+          code: 'DELETE_ERROR',
+          status: 500,
+          route: window.location.pathname,
+        });
+      },
+    });
   }
+  showDeleteModal.value = false;
+  deletingMajor.value = null;
 };
 
 const searchMajors = () => {
@@ -84,12 +109,9 @@ const searchMajors = () => {
           <p class="text-gray-600 mt-1">Kelola data jurusan</p>
         </div>
         <button
-          @click="createModal"
-          class="btn-primary"
+          @click="createMajor"
+          class="inline-flex items-center gap-2 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500"
         >
-          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
           Tambah Jurusan
         </button>
       </div>
@@ -132,7 +154,7 @@ const searchMajors = () => {
                   Edit
                 </button>
                 <button
-                  @click="confirmDelete(major)"
+                  @click="openDeleteModal(major)"
                   class="text-red-600 hover:text-red-900"
                 >
                   Hapus
@@ -209,16 +231,16 @@ const searchMajors = () => {
         </div>
       </div>
 
-      <!-- Create/Edit Modal -->
-      <div v-if="isCreating || isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isCreating = false; isEditing = false; editingMajor = null">
+      <!-- Edit Modal -->
+      <div v-if="isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isEditing = false; editingMajor = null">
         <div class="flex min-h-full items-center justify-center p-4 text-center">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-          <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
                 <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                  <h3 class="text-lg leading-6 font-medium text-gray-900">{{ isCreating ? 'Tambah Jurusan' : 'Edit Jurusan' }}</h3>
+                  <h3 class="text-lg leading-6 font-medium text-gray-900">Edit Jurusan</h3>
                   <div class="mt-4">
                     <div class="mb-4">
                       <label class="block text-sm font-medium text-gray-700">Kode</label>
@@ -234,10 +256,10 @@ const searchMajors = () => {
                 </div>
               </div>
               <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                <button type="button" @click="submit" :disabled="form.processing" class="btn-primary w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  {{ isCreating ? 'Simpan' : 'Perbarui' }}
+                <button type="button" @click="submit" :disabled="form.processing" class="ml-3 inline-flex w-full justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">
+                  Perbarui
                 </button>
-                <button type="button" @click="isCreating = false; isEditing = false; editingMajor = null; form.reset()" class="btn-secondary w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
+                <button type="button" @click="isEditing = false; editingMajor = null; form.reset()" class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">
                   Batal
                 </button>
               </div>
@@ -245,6 +267,15 @@ const searchMajors = () => {
           </div>
         </div>
       </div>
+
+      <!-- Delete Modal -->
+      <DeleteConfirmModal
+        :show="showDeleteModal"
+        :item-name="deletingMajor?.name ?? ''"
+        item-type="jurusan"
+        @confirm="confirmDelete"
+        @cancel="showDeleteModal = false; deletingMajor = null"
+      />
     </template>
   </AppLayout>
 </template>

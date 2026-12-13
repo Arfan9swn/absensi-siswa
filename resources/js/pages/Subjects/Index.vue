@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { Head, useForm, router } from '@inertiajs/vue3';
+import { Head, useForm, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
+import DeleteConfirmModal from '@/Components/DeleteConfirmModal.vue';
+import { useErrorStore } from '@/stores/errorStore';
 
 interface Subject {
   id: number;
@@ -21,18 +23,18 @@ const props = defineProps<{
 }>();
 
 const search = ref('');
-const isCreating = ref(false);
 const isEditing = ref(false);
 const editingSubject = ref<Subject | null>(null);
+const showDeleteModal = ref(false);
+const deletingSubject = ref<Subject | null>(null);
 
 const form = useForm({
   code: '',
   name: '',
 });
 
-const createModal = () => {
-  form.reset();
-  isCreating.value = true;
+const createSubject = () => {
+  router.get('/subjects/create');
 };
 
 const editModal = (subject: Subject) => {
@@ -43,24 +45,49 @@ const editModal = (subject: Subject) => {
 };
 
 const submit = () => {
-  if (isCreating.value) {
-    form.post('/subjects', {
-      onSuccess: () => isCreating.value = false,
-    });
-  } else if (editingSubject.value) {
+  if (editingSubject.value) {
+    const store = useErrorStore();
     form.put('/subjects/' + editingSubject.value.id, {
       onSuccess: () => {
         isEditing.value = false;
         editingSubject.value = null;
       },
+      onError: (errors) => {
+        store.push({
+          source: 'backend',
+          message: 'Data tidak valid. Periksa kembali isian anda.',
+          code: 'VALIDATION_ERROR',
+          status: 422,
+          route: window.location.pathname,
+          details: errors,
+        });
+      },
     });
   }
 };
 
-const confirmDelete = (subject: Subject) => {
-  if (confirm(`Yakin ingin menghapus mata pelajaran ${subject.name}?`)) {
-    router.delete('/subjects/' + subject.id);
+const openDeleteModal = (subject: Subject) => {
+  deletingSubject.value = subject;
+  showDeleteModal.value = true;
+};
+
+const confirmDelete = () => {
+  if (deletingSubject.value) {
+    router.delete('/subjects/' + deletingSubject.value.id, {
+      onError: () => {
+        const store = useErrorStore();
+        store.push({
+          source: 'backend',
+          message: 'Gagal menghapus mata pelajaran. Data mungkin masih digunakan.',
+          code: 'DELETE_ERROR',
+          status: 500,
+          route: window.location.pathname,
+        });
+      },
+    });
   }
+  showDeleteModal.value = false;
+  deletingSubject.value = null;
 };
 
 const searchSubjects = () => {
@@ -81,10 +108,7 @@ const searchSubjects = () => {
           <h1 class="text-2xl font-bold text-gray-900">Mata Pelajaran</h1>
           <p class="text-gray-600 mt-1">Kelola data mata pelajaran</p>
         </div>
-        <button @click="createModal" class="btn-primary">
-          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+        <button @click="createSubject" class="inline-flex items-center gap-2 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
           Tambah Mata Pelajaran
         </button>
       </div>
@@ -113,7 +137,7 @@ const searchSubjects = () => {
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ subject.schedules_count }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button @click="editModal(subject)" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</button>
-                <button @click="confirmDelete(subject)" class="text-red-600 hover:text-red-900">Hapus</button>
+                <button @click="openDeleteModal(subject)" class="text-red-600 hover:text-red-900">Hapus</button>
               </td>
             </tr>
             <tr v-if="subjects.data.length === 0"><td colspan="4" class="px-6 py-12 text-center text-gray-500">Belum ada data mata pelajaran</td></tr>
@@ -132,16 +156,16 @@ const searchSubjects = () => {
         </div>
       </div>
 
-      <!-- Create/Edit Modal -->
-      <div v-if="isCreating || isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isCreating = false; isEditing = false; editingSubject = null">
+      <!-- Edit Modal -->
+      <div v-if="isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isEditing = false; editingSubject = null">
         <div class="flex min-h-full items-center justify-center p-4 text-center">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-          <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
                 <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                  <h3 class="text-lg leading-6 font-medium text-gray-900">{{ isCreating ? 'Tambah Mata Pelajaran' : 'Edit Mata Pelajaran' }}</h3>
+                  <h3 class="text-lg leading-6 font-medium text-gray-900">Edit Mata Pelajaran</h3>
                   <div class="mt-4">
                     <div class="mb-4">
                       <label class="block text-sm font-medium text-gray-700">Kode</label>
@@ -157,17 +181,22 @@ const searchSubjects = () => {
                 </div>
               </div>
               <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                <button type="button" @click="submit" :disabled="form.processing" class="btn-primary w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  {{ isCreating ? 'Simpan' : 'Perbarui' }}
-                </button>
-                <button type="button" @click="isCreating = false; isEditing = false; editingSubject = null; form.reset()" class="btn-secondary w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  Batal
-                </button>
+                <button type="button" @click="submit" :disabled="form.processing" class="ml-3 inline-flex w-full justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">Perbarui</button>
+                <button type="button" @click="isEditing = false; editingSubject = null; form.reset()" class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">Batal</button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Delete Modal -->
+      <DeleteConfirmModal
+        :show="showDeleteModal"
+        :item-name="deletingSubject?.name ?? ''"
+        item-type="mata pelajaran"
+        @confirm="confirmDelete"
+        @cancel="showDeleteModal = false; deletingSubject = null"
+      />
     </template>
   </AppLayout>
 </template>
