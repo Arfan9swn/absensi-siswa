@@ -135,4 +135,145 @@ test('dashboard loads for siswa', function () {
     $response = $this->get(route('dashboard'));
     $response->assertOk();
     $response->assertInertia(fn ($page) => $page->component('Dashboard/Siswa'));
+
+// ---------- Attendance: weekend freeze ----------
+test('guru cannot input attendance on weekend schedule', function () {
+    $guru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id]);
+    $subject = Subject::factory()->create();
+    $schedule = Schedule::factory()->create([
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+        'teacher_id' => $teacher->id,
+        'day' => 'sabtu',
+    ]);
+
+    $this->actingAs($guru);
+    $this->get(route('attendance.create', $schedule))->assertForbidden();
+});
+
+test('guru cannot store attendance on weekend schedule', function () {
+    $guru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id]);
+    $subject = Subject::factory()->create();
+    $schedule = Schedule::factory()->create([
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+        'teacher_id' => $teacher->id,
+        'day' => 'sabtu',
+    ]);
+    $student = Student::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($guru);
+    $this->post(route('attendance.store', $schedule), [
+        'date' => now()->toDateString(),
+        'attendances' => [['student_id' => $student->id, 'status' => 'masuk', 'note' => '']],
+    ])->assertForbidden();
+});
+
+// ---------- Attendance: future date rejected ----------
+test('guru cannot store attendance for future date', function () {
+    $guru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id]);
+    $subject = Subject::factory()->create();
+    $schedule = Schedule::factory()->create([
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+        'teacher_id' => $teacher->id,
+        'day' => 'senin',
+    ]);
+    $student = Student::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($guru);
+    $this->post(route('attendance.store', $schedule), [
+        'date' => now()->addDay()->toDateString(),
+        'attendances' => [['student_id' => $student->id, 'status' => 'masuk', 'note' => '']],
+    ])->assertSessionHasErrors('date');
+});
+
+// ---------- Attendance: teacher scope ----------
+test('non-assigned teacher cannot input attendance for another teacher schedule', function () {
+    $guru = User::factory()->guru()->create();
+    $otherGuru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $otherTeacher = Teacher::factory()->create(['user_id' => $otherGuru->id]);
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id]);
+    $subject = Subject::factory()->create();
+    $schedule = Schedule::factory()->create([
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+        'teacher_id' => $teacher->id,
+        'day' => 'senin',
+    ]);
+
+    $this->actingAs($otherGuru);
+    $this->get(route('attendance.create', $schedule))->assertForbidden();
+});
+
+// ---------- Attendance: unique constraint / idempotent ----------
+test('attendance store is idempotent for same student/schedule/date', function () {
+    $guru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id]);
+    $subject = Subject::factory()->create();
+    $schedule = Schedule::factory()->create([
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+        'teacher_id' => $teacher->id,
+        'day' => 'senin',
+    ]);
+    $student = Student::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($guru);
+
+    $this->post(route('attendance.store', $schedule), [
+        'date' => now()->toDateString(),
+        'attendances' => [['student_id' => $student->id, 'status' => 'masuk', 'note' => '']],
+    ])->assertRedirect();
+
+    $this->post(route('attendance.store', $schedule), [
+        'date' => now()->toDateString(),
+        'attendances' => [['student_id' => $student->id, 'status' => 'izin', 'note' => 'Sakit']],
+    ])->assertRedirect();
+
+    $this->assertDatabaseCount('attendances', 1);
+    $this->assertDatabaseHas('attendances', [
+        'student_id' => $student->id,
+        'schedule_id' => $schedule->id,
+        'date' => now()->toDateString(),
+        'status' => 'izin',
+        'note' => 'Sakit',
+    ]);
+});
+
+// ---------- Attendance: invalid status rejected ----------
+test('attendance store rejects invalid status', function () {
+    $guru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id]);
+    $subject = Subject::factory()->create();
+    $schedule = Schedule::factory()->create([
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+        'teacher_id' => $teacher->id,
+        'day' => 'senin',
+    ]);
+    $student = Student::factory()->create(['class_id' => $class->id]);
+
+    $this->actingAs($guru);
+    $this->post(route('attendance.store', $schedule), [
+        'date' => now()->toDateString(),
+        'attendances' => [['student_id' => $student->id, 'status' => 'hadir', 'note' => '']],
+    ])->assertSessionHasErrors('attendances.*.status');
+});
+
 });

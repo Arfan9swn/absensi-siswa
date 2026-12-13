@@ -7,6 +7,7 @@ namespace App\Http\Controllers;
 use App\Http\Requests\StudentRequest;
 use App\Models\ClassModel;
 use App\Models\Student;
+use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
@@ -80,11 +81,34 @@ class StudentController extends Controller
         $this->authorize('create', Student::class);
 
         $validated = $request->validated();
+        $authUser = request()->user();
+
+        // Guru scope: homeroom → own class; head of major → own major; otherwise forbidden
+        if ($authUser->isGuru()) {
+            $teacher = Teacher::where('user_id', $authUser->id)->first();
+            if ($teacher) {
+                $allowed = false;
+                if ($teacher->is_homeroom) {
+                    $allowed = ClassModel::where('id', $validated['class_id'])
+                        ->where('homeroom_teacher_id', $teacher->id)->exists();
+                } elseif ($teacher->is_head_of_major && $teacher->major_id) {
+                    $allowed = ClassModel::where('id', $validated['class_id'])
+                        ->where('major_id', $teacher->major_id)->exists();
+                }
+                if (! $allowed) {
+                    abort(403, 'Anda tidak dapat menambahkan siswa ke kelas ini.');
+                }
+            }
+        }
 
         $user = User::create([
             'name' => $validated['name'],
             'phone' => $validated['phone'],
+            'identifier' => $validated['nis'],
+            'identifier_type' => 'nis',
+            'password' => bcrypt('password'), // temporary password; must be changed on first login
             'role' => 'siswa',
+            'must_change_password' => true,
         ]);
 
         Student::create([
@@ -94,6 +118,33 @@ class StudentController extends Controller
         ]);
 
         return redirect()->route('students.index')->with('success', 'Siswa berhasil ditambahkan.');
+    }
+
+    public function show(Student $student): Response
+    {
+        $this->authorize('view', $student);
+
+        $authUser = request()->user();
+
+        // Guru scope on view
+        if ($authUser->isGuru()) {
+            $teacher = Teacher::where('user_id', $authUser->id)->first();
+            if ($teacher) {
+                $allowed = false;
+                if ($teacher->is_homeroom) {
+                    $allowed = $student->class_id === $teacher->homeroomClasses->first()?->id;
+                } elseif ($teacher->is_head_of_major && $teacher->major_id) {
+                    $allowed = $student->class->major_id === $teacher->major_id;
+                }
+                if (! $allowed) {
+                    abort(403, 'Anda tidak dapat melihat siswa ini.');
+                }
+            }
+        }
+
+        return Inertia::render('Students/Show', [
+            'student' => $student->load('user', 'class.major'),
+        ]);
     }
 
     public function edit(Student $student): Response
@@ -124,10 +175,28 @@ class StudentController extends Controller
         $this->authorize('update', $student);
 
         $validated = $request->validated();
+        $authUser = request()->user();
+
+        // Guru scope on update
+        if ($authUser->isGuru()) {
+            $teacher = Teacher::where('user_id', $authUser->id)->first();
+            if ($teacher) {
+                $allowed = false;
+                if ($teacher->is_homeroom) {
+                    $allowed = $student->class_id === $teacher->homeroomClasses->first()?->id;
+                } elseif ($teacher->is_head_of_major && $teacher->major_id) {
+                    $allowed = $student->class->major_id === $teacher->major_id;
+                }
+                if (! $allowed) {
+                    abort(403, 'Anda tidak dapat mengedit siswa ini.');
+                }
+            }
+        }
 
         $student->user->update([
             'name' => $validated['name'],
             'phone' => $validated['phone'],
+            'identifier' => $validated['nis'],
         ]);
 
         $student->update([

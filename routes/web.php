@@ -36,9 +36,20 @@ Route::middleware('auth')->group(function () {
         Route::resource('majors', MajorController::class);
         Route::resource('classes', ClassController::class);
         Route::resource('teachers', TeacherController::class);
-        Route::resource('students', StudentController::class);
         Route::resource('subjects', SubjectController::class);
         Route::resource('schedules', ScheduleController::class);
+    });
+
+    // Students: admin + guru can view and create; admin only can update/delete
+    Route::middleware('role:admin,guru')->group(function () {
+        Route::get('students', [StudentController::class, 'index'])->name('students.index');
+        Route::get('students/create', [StudentController::class, 'create'])->name('students.create');
+        Route::post('students', [StudentController::class, 'store'])->name('students.store');
+        Route::get('students/{student}', [StudentController::class, 'show'])->name('students.show');
+    });
+
+    Route::middleware('role:admin')->group(function () {
+        Route::resource('students', StudentController::class)->except(['index', 'show', 'create', 'store']);
     });
 
     // Attendance routes (guru, admin)
