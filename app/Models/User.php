@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace App\Models;
 
-use CastsStringAttribute;
 use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Attributes\Hidden;
@@ -38,13 +37,6 @@ class User extends Authenticatable
         return [
             'must_change_password' => 'boolean',
         ];
-    }
-
-    public function identifier(): CastsStringAttribute
-    {
-        return new CastsStringAttribute(function () {
-            return $this->getAttribute('identifier');
-        });
     }
 
     public function isUsingNis(): bool

@@ -65,8 +65,7 @@ class AttendancePolicy
 
         if ($user->isGuru() && $user->teacher) {
             return $user->teacher->id === $schedule->teacher_id
-                && ! $schedule->isWeekend()
-                && now()->toDateString() >= $schedule->class->created_at?->toDateString();
+                && ! $schedule->isWeekend();
         }
 
         return false;

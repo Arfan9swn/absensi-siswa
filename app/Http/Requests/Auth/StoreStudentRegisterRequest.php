@@ -22,7 +22,7 @@ class StoreStudentRegisterRequest extends FormRequest
                 'required',
                 'string',
                 'max:20',
-                Rule::unique('students', 'nis'),
+                Rule::exists('students', 'nis'),
                 Rule::unique('users', 'identifier'),
             ],
             'class_id' => ['required', 'integer', Rule::exists('classes', 'id')],

@@ -24,27 +24,14 @@ class LoginController extends Controller
 
     public function store(StoreLoginRequest $request): RedirectResponse
     {
-        $identifier = $request->filled('identifier') ? $request->input('identifier') : null;
-        $password = $request->validated('password');
+        $validated = $request->validated();
+        $identifier = $validated['identifier'];
+        $password = $validated['password'];
 
-        // Try to find user by identifier first
-        $user = null;
-        if ($identifier) {
-            $user = User::where('identifier', $identifier)->first();
-        }
+        $user = User::where('identifier', $identifier)->first();
 
-        // If not found by identifier, try rate-limited login with phone+name fallback
-        if (! $user) {
-            $user = User::where('phone', $request->validated('phone'))->first();
-
-            if ($user && $user->name !== $request->validated('name')) {
-                $user->update(['name' => $request->validated('name')]);
-            }
-        }
-
-        // Authenticate
         if (! $user || ! Auth::attempt([
-            'identifier' => $user?->identifier ?? $request->validated('phone'),
+            'identifier' => $identifier,
             'password' => $password,
         ], $request->filled('remember'))) {
 
@@ -55,8 +42,10 @@ class LoginController extends Controller
                 ]);
         }
 
+        $user = Auth::user();
+
         // Check if user is active (not blocked/inactive)
-        if ($user->isBlocked ?? false) {
+        if ($user->isBlocked()) {
             return back()
                 ->withInput()
                 ->withErrors([

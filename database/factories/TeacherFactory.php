@@ -21,13 +21,13 @@ class TeacherFactory extends Factory
     {
         $user = User::factory()->create([
             'role' => 'guru',
-            'identifier' => '198502022010012002',
+            'identifier' => fake()->unique()->numerify('#############'),
             'identifier_type' => 'nip',
         ]);
 
         return [
             'user_id' => $user->id,
-            'nip' => '198502022010012002',
+            'nip' => $user->identifier,
             'major_id' => Major::inRandomOrder()->first()?->id ?? Major::factory()->create()->id,
             'is_homeroom' => false,
             'is_head_of_major' => false,
