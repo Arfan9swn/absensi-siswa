@@ -6,6 +6,8 @@ namespace App\Http\Controllers\Auth;
 
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StoreLoginRequest;
+use App\Exceptions\AccountInactiveException;
+use App\Exceptions\Authentication\InvalidCredentialsException;
 use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
@@ -34,23 +36,14 @@ class LoginController extends Controller
             'identifier' => $identifier,
             'password' => $password,
         ], $request->filled('remember'))) {
-
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'identifier' => 'NIS/NIP atau password salah.',
-                ]);
+            throw new InvalidCredentialsException('NIS/NIP atau password salah.');
         }
 
         $user = Auth::user();
 
         // Check if user is active (not blocked/inactive)
         if ($user->isBlocked()) {
-            return back()
-                ->withInput()
-                ->withErrors([
-                    'identifier' => 'Akun Anda tidak aktif. Hubungi administrator.',
-                ]);
+            throw new AccountInactiveException('Akun Anda tidak aktif. Hubungi administrator.');
         }
 
         // Check if password change is required
