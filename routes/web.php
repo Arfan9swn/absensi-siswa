@@ -14,7 +14,6 @@ use Illuminate\Support\Facades\Route;
 use Inertia\Inertia;
 
 Route::get('/', fn () => redirect()->route('login'));
-
 Route::get('welcome', fn () => inertia('Welcome'))->name('welcome');
 
 Route::middleware('guest')->group(function () {

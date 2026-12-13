@@ -18,34 +18,47 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
+        $this->createMajors();
+        $this->createClasses();
         $this->createAdmin();
         $this->createGuru();
         $this->createSiswa();
-        $this->createMajors();
-        $this->createClasses();
     }
 
     private function createAdmin(): User
     {
-        return User::factory()->admin()->create([
-            'name' => 'Admin Sekolah',
-            'identifier' => '198001012005011001',
-            'identifier_type' => 'nip',
-        ]);
+        return User::firstOrCreate(
+            ['identifier' => '198001012005011001'],
+            [
+                'name' => 'Admin Sekolah',
+                'phone' => '081234567890',
+                'identifier_type' => 'nip',
+                'password' => bcrypt('password'),
+                'role' => 'admin',
+            ],
+        );
     }
 
     private function createGuru(): array
     {
-        $guru = User::factory()->guru()->create([
-            'name' => 'Guru BK',
-            'identifier' => '198502022010012002',
-            'identifier_type' => 'nip',
-        ]);
+        $guru = User::firstOrCreate(
+            ['identifier' => '198502022010012002'],
+            [
+                'name' => 'Guru BK',
+                'phone' => '081234567891',
+                'identifier_type' => 'nip',
+                'password' => bcrypt('password'),
+                'role' => 'guru',
+            ],
+        );
 
-        Teacher::factory()->create([
-            'user_id' => $guru->id,
-            'major_id' => Major::inRandomOrder()->first()?->id ?? Major::factory()->create()->id,
-        ]);
+        Teacher::firstOrCreate(
+            ['user_id' => $guru->id],
+            [
+                'nip' => '198502022010012002',
+                'major_id' => Major::inRandomOrder()->first()?->id ?? Major::factory()->create()->id,
+            ],
+        );
 
         return [$guru];
     }
@@ -55,17 +68,24 @@ class DatabaseSeeder extends Seeder
         $admin = User::where('identifier_type', 'nip')->first();
         $class = ClassModel::inRandomOrder()->first() ?? ClassModel::factory()->create();
 
-        $user = User::factory()->siswa()->create([
-            'name' => 'Siswa Contoh',
-            'identifier' => '2425001',
-            'identifier_type' => 'nis',
-        ]);
+        $user = User::firstOrCreate(
+            ['identifier' => '2425001'],
+            [
+                'name' => 'Siswa Contoh',
+                'phone' => '081234567892',
+                'identifier_type' => 'nis',
+                'password' => bcrypt('password'),
+                'role' => 'siswa',
+            ],
+        );
 
-        Student::factory()->create([
-            'user_id' => $user->id,
-            'class_id' => $class->id,
-            'nis' => '2425001',
-        ]);
+        Student::firstOrCreate(
+            ['nis' => '2425001'],
+            [
+                'user_id' => $user->id,
+                'class_id' => $class->id,
+            ],
+        );
 
         return [$user];
     }
@@ -74,22 +94,22 @@ class DatabaseSeeder extends Seeder
     {
         $majors = [];
 
-        $rpl = Major::factory()->create([
-            'code' => 'RPL',
-            'name' => 'Rekayasa Perangkat Lunak',
-        ]);
+        $rpl = Major::firstOrCreate(
+            ['code' => 'RPL'],
+            ['name' => 'Rekayasa Perangkat Lunak'],
+        );
         $majors[] = $rpl;
 
-        $tkj = Major::factory()->create([
-            'code' => 'TKJ',
-            'name' => 'Teknik Komputer dan Jaringan',
-        ]);
+        $tkj = Major::firstOrCreate(
+            ['code' => 'TKJ'],
+            ['name' => 'Teknik Komputer dan Jaringan'],
+        );
         $majors[] = $tkj;
 
-        $mm = Major::factory()->create([
-            'code' => 'MM',
-            'name' => 'Multimedia',
-        ]);
+        $mm = Major::firstOrCreate(
+            ['code' => 'MM'],
+            ['name' => 'Multimedia'],
+        );
         $majors[] = $mm;
 
         return $majors;
@@ -101,20 +121,18 @@ class DatabaseSeeder extends Seeder
 
         // RPL class
         $rplMajor = Major::where('code', 'RPL')->first();
-        $cls1 = ClassModel::factory()->create([
-            'name' => 'X RPL 1',
-            'major_id' => $rplMajor?->id,
-            'homeroom_teacher_id' => null,
-        ]);
+        $cls1 = ClassModel::firstOrCreate(
+            ['name' => 'X RPL 1'],
+            ['major_id' => $rplMajor?->id, 'homeroom_teacher_id' => null],
+        );
         $classes[] = $cls1;
 
         // TKJ class
         $tkjMajor = Major::where('code', 'TKJ')->first();
-        $cls2 = ClassModel::factory()->create([
-            'name' => 'X TKJ 1',
-            'major_id' => $tkjMajor?->id,
-            'homeroom_teacher_id' => null,
-        ]);
+        $cls2 = ClassModel::firstOrCreate(
+            ['name' => 'X TKJ 1'],
+            ['major_id' => $tkjMajor?->id, 'homeroom_teacher_id' => null],
+        );
         $classes[] = $cls2;
 
         return $classes;

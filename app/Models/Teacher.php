@@ -26,7 +26,7 @@ use Illuminate\Support\Carbon;
  * @property-read Collection<int, ClassModel> $homeroomClasses
  * @property-read Collection<int, Schedule> $schedules
  */
-#[Fillable(['user_id', 'major_id', 'is_homeroom', 'is_head_of_major'])]
+#[Fillable(['user_id', 'major_id', 'nip', 'is_homeroom', 'is_head_of_major'])]
 class Teacher extends Model
 {
     /** @use HasFactory<TeacherFactory> */
