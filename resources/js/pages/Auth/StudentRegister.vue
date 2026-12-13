@@ -4,9 +4,10 @@ import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
 
 const props = defineProps<{ classes: Array<{ id: number; name: string }> }>();
 
-const form = useForm<{ name: string; nis: string; class_id: number | null; password: string; confirm_password: string }>({
+const form = useForm<{ name: string; nis: string; phone: string; class_id: number | null; password: string; confirm_password: string }>({
   name: '',
   nis: '',
+  phone: '',
   class_id: null,
   password: '',
   confirm_password: '',
@@ -45,6 +46,23 @@ const submit = () => {
 <label for="nis" class="block text-sm font-medium text-gray-700">NIS</label>
 <input id="nis" v-model="form.nis" type="text" autocomplete="nis" required class="w-full appearance-none rounded border border-gray-300 px-3 py-2.5 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors" placeholder="Masukkan NIS (contoh: 2425001)" :class="{ 'border-red-500': errors.nis }" />
 <div v-if="errors.nis" class="mt-1 text-sm text-red-600">{{ errors.nis }}</div>
+</div>
+
+<div>
+<label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon</label>
+<div class="relative">
+<input
+id="phone"
+v-model="form.phone"
+type="text"
+autocomplete="tel"
+required
+class="w-full appearance-none rounded border border-gray-300 px-3 py-2.5 text-gray-900 placeholder-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+placeholder="08123456789"
+:class="{ 'border-red-500': errors.phone }"
+/>
+<div v-if="errors.phone" class="mt-1 text-sm text-red-600">{{ errors.phone }}</div>
+</div>
 </div>
 
 <div>
