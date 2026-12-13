@@ -2,20 +2,13 @@
 import { Head, useForm, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
+import DeleteConfirmModal from '@/Components/DeleteConfirmModal.vue';
 
-interface Major {
-  id: number;
-  code: string;
-  name: string;
-}
+interface Major { id: number; code: string; name: string; }
 
 interface Teacher {
   id: number;
-  user: {
-    id: number;
-    name: string;
-    email: string;
-  };
+  user: { id: number; name: string; email: string; };
   major: Major | null;
   is_homeroom: boolean;
   is_head_of_major: boolean;
@@ -23,35 +16,22 @@ interface Teacher {
 }
 
 const props = defineProps<{
-  teachers: {
-    data: Teacher[];
-    current_page: number;
-    last_page: number;
-    per_page: number;
-    total: number;
-  };
+  teachers: { data: Teacher[]; current_page: number; last_page: number; per_page: number; total: number; };
   majors: Major[];
 }>();
 
 const search = ref('');
-const isCreating = ref(false);
 const isEditing = ref(false);
 const editingTeacher = ref<Teacher | null>(null);
+const showDeleteModal = ref(false);
+const deletingTeacher = ref<Teacher | null>(null);
 
 const form = useForm({
-  name: '',
-  email: '',
-  password: '',
-  password_confirmation: '',
-  major_id: '',
-  is_homeroom: false,
-  is_head_of_major: false,
+  name: '', email: '', password: '', password_confirmation: '',
+  major_id: '', is_homeroom: false, is_head_of_major: false,
 });
 
-const createModal = () => {
-  form.reset();
-  isCreating.value = true;
-};
+const createTeacher = () => { router.get('/teachers/create'); };
 
 const editModal = (teacher: Teacher) => {
   editingTeacher.value = teacher;
@@ -66,31 +46,26 @@ const editModal = (teacher: Teacher) => {
 };
 
 const submit = () => {
-  if (isCreating.value) {
-    form.post('/teachers', {
-      onSuccess: () => isCreating.value = false,
-    });
-  } else if (editingTeacher.value) {
+  if (editingTeacher.value) {
     form.put('/teachers/' + editingTeacher.value.id, {
-      onSuccess: () => {
-        isEditing.value = false;
-        editingTeacher.value = null;
-      },
+      onSuccess: () => { isEditing.value = false; editingTeacher.value = null; },
     });
   }
 };
 
-const confirmDelete = (teacher: Teacher) => {
-  if (confirm(`Yakin ingin menghapus guru ${teacher.user.name}?`)) {
-    router.delete('/teachers/' + teacher.id);
-  }
+const openDeleteModal = (teacher: Teacher) => {
+  deletingTeacher.value = teacher;
+  showDeleteModal.value = true;
+};
+
+const confirmDelete = () => {
+  if (deletingTeacher.value) { router.delete('/teachers/' + deletingTeacher.value.id); }
+  showDeleteModal.value = false;
+  deletingTeacher.value = null;
 };
 
 const searchTeachers = () => {
-  router.get('/teachers', { search: search.value }, {
-    preserveScroll: true,
-    replace: true,
-  });
+  router.get('/teachers', { search: search.value }, { preserveScroll: true, replace: true });
 };
 </script>
 
@@ -104,10 +79,7 @@ const searchTeachers = () => {
           <h1 class="text-2xl font-bold text-gray-900">Guru</h1>
           <p class="text-gray-600 mt-1">Kelola data guru</p>
         </div>
-        <button @click="createModal" class="btn-primary">
-          <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
-          </svg>
+        <button @click="createTeacher" class="inline-flex items-center gap-2 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
           Tambah Guru
         </button>
       </div>
@@ -145,7 +117,7 @@ const searchTeachers = () => {
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ teacher.schedules_count }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
                 <button @click="editModal(teacher)" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</button>
-                <button @click="confirmDelete(teacher)" class="text-red-600 hover:text-red-900">Hapus</button>
+                <button @click="openDeleteModal(teacher)" class="text-red-600 hover:text-red-900">Hapus</button>
               </td>
             </tr>
             <tr v-if="teachers.data.length === 0"><td colspan="6" class="px-6 py-12 text-center text-gray-500">Belum ada data guru</td></tr>
@@ -164,8 +136,8 @@ const searchTeachers = () => {
           </div>
         </div>
 
-      <!-- Create/Edit Modal -->
-      <div v-if="isCreating || isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isCreating = false; isEditing = false; editingTeacher = null">
+      <!-- Edit Modal -->
+      <div v-if="isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isEditing = false; editingTeacher = null">
         <div class="flex min-h-full items-center justify-center p-4 text-center">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
@@ -173,7 +145,7 @@ const searchTeachers = () => {
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
                 <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">
-                  <h3 class="text-lg leading-6 font-medium text-gray-900">{{ isCreating ? 'Tambah Guru' : 'Edit Guru' }}</h3>
+                  <h3 class="text-lg leading-6 font-medium text-gray-900">Edit Guru</h3>
                   <div class="mt-4">
                     <div class="mb-4">
                       <label class="block text-sm font-medium text-gray-700">Nama</label>
@@ -189,7 +161,7 @@ const searchTeachers = () => {
                       <label class="block text-sm font-medium text-gray-700">Jurusan</label>
                       <select v-model="form.major_id" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
                         <option value="">Pilih Jurusan</option>
-                        <option v-for="major in majors" :key="major.id" :value="major.id">{{ major.code }} - {{ major.name }}</option>
+                        <option v-for="major in props.majors" :key="major.id" :value="major.id">{{ major.code }} - {{ major.name }}</option>
                       </select>
                       <p v-if="form.errors.major_id" class="mt-1 text-sm text-red-600">{{ form.errors.major_id }}</p>
                     </div>
@@ -205,31 +177,26 @@ const searchTeachers = () => {
                         <span class="text-sm font-medium text-gray-700">Ketua Jurusan</span>
                       </label>
                     </div>
-                    <div class="mb-4" v-if="isCreating">
-                      <label class="block text-sm font-medium text-gray-700">Kata Sandi</label>
-                      <input v-model="form.password" type="password" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                      <p v-if="form.errors.password" class="mt-1 text-sm text-red-600">{{ form.errors.password }}</p>
-                    </div>
-                    <div class="mb-4" v-if="isCreating">
-                      <label class="block text-sm font-medium text-gray-700">Konfirmasi Kata Sandi</label>
-                      <input v-model="form.password_confirmation" type="password" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                      <p v-if="form.errors.password_confirmation" class="mt-1 text-sm text-red-600">{{ form.errors.password_confirmation }}</p>
-                    </div>
                   </div>
                 </div>
               </div>
               <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                <button type="button" @click="submit" :disabled="form.processing" class="btn-primary w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  {{ isCreating ? 'Simpan' : 'Perbarui' }}
-                </button>
-                <button type="button" @click="isCreating = false; isEditing = false; editingTeacher = null; form.reset()" class="btn-secondary w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  Batal
-                </button>
+                <button type="button" @click="submit" :disabled="form.processing" class="ml-3 inline-flex w-full justify-center rounded-md border border-transparent shadow-sm px-4 py-2 bg-indigo-600 text-sm font-medium text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto sm:text-sm">Perbarui</button>
+                <button type="button" @click="isEditing = false; editingTeacher = null; form.reset()" class="mt-3 inline-flex w-full justify-center rounded-md border border-gray-300 shadow-sm px-4 py-2 bg-white text-sm font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto sm:text-sm">Batal</button>
               </div>
             </div>
           </div>
         </div>
       </div>
+
+      <!-- Delete Modal -->
+      <DeleteConfirmModal
+        :show="showDeleteModal"
+        :item-name="deletingTeacher?.user.name ?? ''"
+        item-type="guru"
+        @confirm="confirmDelete"
+        @cancel="showDeleteModal = false; deletingTeacher = null"
+      />
     </template>
   </AppLayout>
 </template>
