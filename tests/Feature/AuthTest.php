@@ -8,33 +8,73 @@ test('login page loads successfully', function () {
     $response->assertInertia(fn ($page) => $page->component('Auth/Login'));
 });
 
-test('can login with phone and name', function () {
+test('login succeeds with correct identifier and password', function () {
     $user = User::factory()->create([
-        'phone' => '08123456789',
-        'name' => 'John Doe',
-        'role' => 'admin',
+        'identifier' => '1234567890',
+        'identifier_type' => 'nis',
+        'password' => bcrypt('password123'),
+        'role' => 'siswa',
     ]);
 
     $response = $this->post(route('login'), [
-        'name' => 'John Doe',
-        'phone' => '08123456789',
+        'identifier' => '1234567890',
+        'password' => 'password123',
     ]);
 
-    $response->assertRedirect(route('dashboard'));
+    $response->assertRedirect(route('siswa.dashboard'));
     $this->assertAuthenticatedAs($user);
 });
 
-test('login rejects invalid phone format', function () {
-    $response = $this->post(route('login'), [
-        'name' => 'John Doe',
-        'phone' => '123456',
+test('login fails with wrong password', function () {
+    User::factory()->create([
+        'identifier' => '1234567890',
+        'identifier_type' => 'nis',
+        'password' => bcrypt('password123'),
+        'role' => 'siswa',
     ]);
 
-    $response->assertSessionHasErrors(['phone']);
+    $response = $this->post(route('login'), [
+        'identifier' => '1234567890',
+        'password' => 'wrongpassword',
+    ]);
+
+    $response->assertSessionHasErrors('identifier');
     $this->assertGuest();
 });
 
-test('login requires name and phone', function () {
+test('login requires identifier and password', function () {
     $response = $this->post(route('login'), []);
-    $response->assertSessionHasErrors(['name', 'phone']);
+    $response->assertSessionHasErrors(['identifier', 'password']);
+
+test('logout invalidates session and redirects to login', function () {
+    $user = User::factory()->create([
+        'identifier' => '1234567890',
+        'identifier_type' => 'nis',
+        'password' => bcrypt('password123'),
+        'role' => 'siswa',
+    ]);
+
+    $this->actingAs($user);
+
+    $response = $this->post(route('logout'));
+
+    $response->assertRedirect(route('login'));
+    $this->assertGuest();
+});
+
+test('login is rate-limited after 5 attempts within a minute', function () {
+    for ($i = 0; $i < 5; $i++) {
+        $this->post(route('login'), [
+            'identifier' => '9999999999',
+            'password' => 'wrong',
+        ]);
+    }
+
+    $response = $this->post(route('login'), [
+        'identifier' => '9999999999',
+        'password' => 'wrong',
+    ]);
+
+    $response->assertStatus(429);
+});
 });
