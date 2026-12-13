@@ -1,4 +1,3 @@
-import { nextTick } from 'vue';
 import { useErrorStore } from '@/stores/errorStore';
 
 /**
@@ -15,11 +14,10 @@ export function useFormError<T extends Record<string, unknown>>(form: any) {
   const store = useErrorStore();
 
   const submit = (url: string, options?: any): void => {
-    form.post(url, options);
-
-    nextTick(() => {
-      const errors = form.errors ?? {};
-      if (Object.keys(errors).length > 0) {
+    const userOnError = options?.onError;
+    form.post(url, {
+      ...options,
+      onError: (errors: any) => {
         store.push({
           source: 'backend',
           message: 'Data tidak valid. Periksa kembali isian anda.',
@@ -29,7 +27,8 @@ export function useFormError<T extends Record<string, unknown>>(form: any) {
           component: undefined,
           details: errors,
         });
-      }
+        if (userOnError) userOnError(errors);
+      },
     });
   };
 
