@@ -1,6 +1,5 @@
 import { createApp, h } from 'vue';
 import { createInertiaApp, router, http } from '@inertiajs/vue3';
-import { resolvePageComponent } from 'laravel-vite-plugin/inertia-helpers';
 import { useErrorStore } from './stores/errorStore';
 
 const appName = import.meta.env.VITE_APP_NAME || 'Laravel';
@@ -60,13 +59,15 @@ router.on('error', (event: any) => {
   }
 });
 
+const pages = import.meta.glob('./pages/**/*.vue', { eager: true });
+const unavailablePage = pages['./pages/PageUnavailable.vue'];
+
 void createInertiaApp({
     title: (title) => (title ? `${title} - ${appName}` : appName),
-    resolve: (name) =>
-        resolvePageComponent(
-            [`./Pages/${name}.vue`, `./Pages/${name}/index.vue`],
-            import.meta.glob('./Pages/**/*.vue', { eager: true }),
-        ).then((page: any) => page.default ?? page),
+    resolve: (name) => {
+        const page = pages[`./pages/${name}.vue`] ?? pages[`./pages/${name}/index.vue`] ?? unavailablePage;
+        return Promise.resolve((page as any)?.default ?? page);
+    },
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })
             .use(plugin)

@@ -137,7 +137,7 @@ const formatDetail = (value: unknown): string => {
               class="text-xs flex items-center gap-1 text-indigo-600 hover:text-indigo-800"
               aria-label="Salin detail ke clipboard"
             >
-              <span>{{ copied.value.has(toast.id) ? 'Detail disalin' : 'Salin Detail' }}</span>
+              <span>{{ copied.value?.has(toast.id) ? 'Detail disalin' : 'Salin Detail' }}</span>
             </button>
             <button
               @click="store.dismiss(toast.id)"

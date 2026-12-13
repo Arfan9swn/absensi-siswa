@@ -34,7 +34,7 @@ const props = defineProps<{
     end_time: string;
     teacher: { user: { name: string } };
   }>;
-}>;
+}>();
 
 const dayLabels: Record<string, string> = {
   senin: 'Senin', selasa: 'Selasa', rabu: 'Rabu',

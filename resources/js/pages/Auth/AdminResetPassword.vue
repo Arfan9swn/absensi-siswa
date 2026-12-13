@@ -12,7 +12,7 @@ const props = defineProps<{
     role: string;
     must_change_password: boolean;
   };
-}>;
+}>();
 
 const router = usePage().props.router;
 const user = usePage().props.auth?.user;
