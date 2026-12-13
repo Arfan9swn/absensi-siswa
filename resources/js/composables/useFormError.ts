@@ -13,26 +13,20 @@ import { useErrorStore } from '@/stores/errorStore';
 export function useFormError<T extends Record<string, unknown>>(form: any) {
   const store = useErrorStore();
 
-  const submit = (url: string, options?: any): void => {
-    const userOnFinish = options?.onFinish;
-    form.post(url, {
-      ...options,
-      onFinish: () => {
-        const errors = form.errors ?? {};
-        if (Object.keys(errors).length > 0) {
-          store.push({
-            source: 'backend',
-            message: 'Data tidak valid. Periksa kembali isian anda.',
-            code: 'VALIDATION_ERROR',
-            status: 422,
-            route: window.location.pathname,
-            component: undefined,
-            details: errors,
-          });
-        }
-        if (userOnFinish) userOnFinish();
-      },
-    });
+  const submit = async (url: string, options?: any): Promise<void> => {
+    await form.post(url, options);
+    const errors = form.errors ?? {};
+    if (Object.keys(errors).length > 0) {
+      store.push({
+        source: 'backend',
+        message: 'Data tidak valid. Periksa kembali isian anda.',
+        code: 'VALIDATION_ERROR',
+        status: 422,
+        route: window.location.pathname,
+        component: undefined,
+        details: errors,
+      });
+    }
   };
 
   return {
