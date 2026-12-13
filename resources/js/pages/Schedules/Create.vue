@@ -1,3 +1,28 @@
+<script setup lang="ts">
+import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+
+interface ScheduleForm {
+  class_id: string | number; subject_id: string | number; teacher_id: string | number;
+  day: string; start_time: string; end_time: string;
+}
+
+const props = defineProps<{
+  classes: Array<{ id: number; name: string; major: { code: string } }>;
+  subjects: Array<{ id: number; code: string; name: string }>;
+  teachers: Array<{ id: number; name: string }>;
+  days: Array<{ value: string; label: string }>;
+}>();
+
+const form = useForm<ScheduleForm>({
+  class_id: '', subject_id: '', teacher_id: '', day: 'senin', start_time: '', end_time: '',
+});
+
+const submit = () => {
+  form.post('/schedules', { onSuccess: () => router.get('/schedules') });
+};
+</script>
+
 <template>
   <AppLayout title="Tambah Jadwal">
     <template #default>
@@ -69,27 +94,3 @@
     </template>
   </AppLayout>
 </template>
-<script setup lang="ts">
-import { Head, useForm, Link, router } from '@inertiajs/vue3';
-import AppLayout from '@/Layouts/AppLayout.vue';
-
-interface ScheduleForm {
-  class_id: string | number; subject_id: string | number; teacher_id: string | number;
-  day: string; start_time: string; end_time: string;
-}
-
-const props = defineProps<{
-  classes: Array<{ id: number; name: string; major: { code: string } }>;
-  subjects: Array<{ id: number; code: string; name: string }>;
-  teachers: Array<{ id: number; name: string }>;
-  days: Array<{ value: string; label: string }>;
-}>();
-
-const form = useForm<ScheduleForm>({
-  class_id: '', subject_id: '', teacher_id: '', day: 'senin', start_time: '', end_time: '',
-});
-
-const submit = () => {
-  form.post('/schedules', { onSuccess: () => router.get('/schedules') });
-};
-</script>

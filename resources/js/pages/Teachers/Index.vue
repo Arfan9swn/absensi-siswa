@@ -3,6 +3,7 @@ import { Head, useForm, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 import DeleteConfirmModal from '@/Components/DeleteConfirmModal.vue';
+import { useErrorStore } from '@/stores/errorStore';
 
 interface Major { id: number; code: string; name: string; }
 
@@ -47,8 +48,19 @@ const editModal = (teacher: Teacher) => {
 
 const submit = () => {
   if (editingTeacher.value) {
+    const store = useErrorStore();
     form.put('/teachers/' + editingTeacher.value.id, {
       onSuccess: () => { isEditing.value = false; editingTeacher.value = null; },
+      onError: (errors) => {
+        store.push({
+          source: 'backend',
+          message: 'Data tidak valid. Periksa kembali isian anda.',
+          code: 'VALIDATION_ERROR',
+          status: 422,
+          route: window.location.pathname,
+          details: errors,
+        });
+      },
     });
   }
 };
@@ -59,7 +71,20 @@ const openDeleteModal = (teacher: Teacher) => {
 };
 
 const confirmDelete = () => {
-  if (deletingTeacher.value) { router.delete('/teachers/' + deletingTeacher.value.id); }
+  if (deletingTeacher.value) {
+    router.delete('/teachers/' + deletingTeacher.value.id, {
+      onError: () => {
+        const store = useErrorStore();
+        store.push({
+          source: 'backend',
+          message: 'Gagal menghapus guru. Data mungkin masih digunakan.',
+          code: 'DELETE_ERROR',
+          status: 500,
+          route: window.location.pathname,
+        });
+      },
+    });
+  }
   showDeleteModal.value = false;
   deletingTeacher.value = null;
 };
@@ -141,7 +166,7 @@ const searchTeachers = () => {
         <div class="flex min-h-full items-center justify-center p-4 text-center">
           <div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div>
           <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
-          <div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
+          <div class="relative inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full">
             <div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4">
               <div class="sm:flex sm:items-start">
                 <div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full">

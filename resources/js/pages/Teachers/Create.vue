@@ -1,3 +1,24 @@
+<script setup lang="ts">
+import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+
+interface TeacherForm {
+  name: string; email: string; password: string; password_confirmation: string;
+  major_id: string | number; is_homeroom: boolean; is_head_of_major: boolean; phone: string;
+}
+
+const props = defineProps<{ majors: Array<{ id: number; code: string; name: string }> }>();
+
+const form = useForm<TeacherForm>({
+  name: '', email: '', password: '', password_confirmation: '',
+  major_id: '', is_homeroom: false, is_head_of_major: false, phone: '',
+});
+
+const submit = () => {
+  form.post('/teachers', { onSuccess: () => router.get('/teachers') });
+};
+</script>
+
 <template>
   <AppLayout title="Tambah Guru">
     <template #default>
@@ -71,23 +92,3 @@
     </template>
   </AppLayout>
 </template>
-<script setup lang="ts">
-import { Head, useForm, Link, router } from '@inertiajs/vue3';
-import AppLayout from '@/Layouts/AppLayout.vue';
-
-interface TeacherForm {
-  name: string; email: string; password: string; password_confirmation: string;
-  major_id: string | number; is_homeroom: boolean; is_head_of_major: boolean; phone: string;
-}
-
-const props = defineProps<{ majors: Array<{ id: number; code: string; name: string }> }>();
-
-const form = useForm<TeacherForm>({
-  name: '', email: '', password: '', password_confirmation: '',
-  major_id: '', is_homeroom: false, is_head_of_major: false, phone: '',
-});
-
-const submit = () => {
-  form.post('/teachers', { onSuccess: () => router.get('/teachers') });
-};
-</script>

@@ -1,3 +1,40 @@
+<script setup lang="ts">
+import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import AppLayout from '@/Layouts/AppLayout.vue';
+
+interface StudentForm {
+  name: string;
+  email: string;
+  password: string;
+  password_confirmation: string;
+  class_id: string | number;
+  nis: string;
+  phone: string;
+}
+
+const props = defineProps<{
+  classes: Array<{ id: number; name: string; major: { code: string } }>;
+}>();
+
+const form = useForm<StudentForm>({
+  name: '',
+  email: '',
+  password: '',
+  password_confirmation: '',
+  class_id: '',
+  nis: '',
+  phone: '',
+});
+
+const submit = () => {
+  form.post('/students', {
+    onSuccess: () => {
+      router.get('/students');
+    },
+  });
+};
+</script>
+
 <template>
   <AppLayout title="Tambah Siswa">
     <template #default>
@@ -69,40 +106,3 @@
     </template>
   </AppLayout>
 </template>
-
-<script setup lang="ts">
-import { Head, useForm, Link, router } from '@inertiajs/vue3';
-import AppLayout from '@/Layouts/AppLayout.vue';
-
-interface StudentForm {
-  name: string;
-  email: string;
-  password: string;
-  password_confirmation: string;
-  class_id: string | number;
-  nis: string;
-  phone: string;
-}
-
-const props = defineProps<{
-  classes: Array<{ id: number; name: string; major: { code: string } }>;
-}>();
-
-const form = useForm<StudentForm>({
-  name: '',
-  email: '',
-  password: '',
-  password_confirmation: '',
-  class_id: '',
-  nis: '',
-  phone: '',
-});
-
-const submit = () => {
-  form.post('/students', {
-    onSuccess: () => {
-      router.get('/students');
-    },
-  });
-};
-</script>
