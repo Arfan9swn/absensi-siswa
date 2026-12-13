@@ -41,19 +41,8 @@ http.onError((error) => {
 });
 
 // Non-422 HTTP exceptions expose the full response object.
-http.onHttpException((response) => {
-  const data = response.data ?? {};
-  const envelope = data.error ?? data;
-  errorStore.push({
-    source: (envelope?.source as any) ?? 'backend',
-    message: envelope?.message ?? 'Terjadi kesalahan pada server.',
-    code: envelope?.code ?? 'ERROR',
-    status: response.status,
-    route: response.url ?? window.location.pathname,
-    correlationId: envelope?.correlation_id,
-    component: undefined,
-  });
-});
+// (onHttpException is a per-request option, not a global interceptor;
+// http.onError above already handles all non-2xx responses.)
 
 // Validation errors (422) carried on successful Inertia page visits.
 router.on('error', (event: any) => {
