@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, Link, useForm } from '@inertiajs/vue3';
 import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
+import { useFormError } from '@/composables/useFormError';
 
 const props = defineProps<{ classes: Array<{ id: number; name: string }> }>();
 
@@ -12,11 +13,12 @@ const form = useForm<{ name: string; nis: string; class_id: number | null; passw
   confirm_password: '',
 });
 
-const errors = form.errors;
+const { submit: formSubmit, errors, processing } = useFormError(form);
+
 const isSubmitting = form.processing;
 
 const submit = () => {
-  form.post('/register/siswa');
+  formSubmit('/register/siswa');
 };
 </script>
 

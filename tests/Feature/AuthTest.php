@@ -36,9 +36,19 @@ test('login fails with wrong password', function () {
     $response = $this->post(route('login'), [
         'identifier' => '1234567890',
         'password' => 'wrongpassword',
+    ], [
+        'X-Inertia' => 'true',
+        'Accept' => 'application/json',
     ]);
 
-    $response->assertSessionHasErrors('identifier');
+    $response->assertStatus(401);
+    $response->assertJson([
+        'error' => [
+            'code' => 'INVALID_CREDENTIALS',
+            'message' => 'NIS/NIP atau password salah.',
+            'status' => 401,
+        ],
+    ]);
     $this->assertGuest();
 });
 

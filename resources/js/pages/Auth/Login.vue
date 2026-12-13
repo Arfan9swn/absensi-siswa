@@ -2,17 +2,19 @@
 import { Head, useForm, Link } from '@inertiajs/vue3';
 import GuestLayout from '@/Layouts/GuestLayout.vue';
 import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
+import { useFormError } from '@/composables/useFormError';
 
 const form = useForm<{ identifier: string; password: string }>({
   identifier: '',
   password: '',
 });
 
-const errors = form.errors;
+const { submit: formSubmit, errors, processing } = useFormError(form);
+
 const isSubmitting = form.processing;
 
 const submit = () => {
-  form.post('/login');
+  formSubmit('/login');
 };
 </script>
 
@@ -100,7 +102,7 @@ const submit = () => {
             NIS/NIP atau password salah.
           </p>
           <p v-if="!form.errors.identifier">
-            Tidak memiliki akun? <a href="/login" class="font-medium text-yellow-500 hover:text-yellow-400">Daftar Akun Siswa</a>
+            Tidak memiliki akun? <a href="/register/siswa" class="font-medium text-yellow-500 hover:text-yellow-400">Daftar Akun Siswa</a>
           </p>
         </div>
       </form>

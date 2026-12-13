@@ -15,6 +15,7 @@ import XMarkIcon from '@/Components/Icons/XMarkIcon.vue';
 import Bars3Icon from '@/Components/Icons/Bars3Icon.vue';
 import UserCircleIcon from '@/Components/Icons/UserCircleIcon.vue';
 import ArrowRightOnRectangleIcon from '@/Components/Icons/ArrowRightOnRectangleIcon.vue';
+import ErrorToastHost from '@/Components/Errors/ErrorToastHost.vue';
 
 const page = usePage();
 const user = computed(() => page.props.auth?.user);
@@ -153,5 +154,7 @@ const logout = () => {
         <slot />
       </main>
     </div>
+
+    <ErrorToastHost />
   </div>
 </template>

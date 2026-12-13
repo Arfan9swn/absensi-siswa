@@ -37,72 +37,10 @@ return Application::configure(basePath: dirname(__DIR__))
 
         $exceptions->render(function (\Throwable $e) {
             $request = request();
-            $status = $e->getStatusCode() ?? 500;
+            $status = method_exists($e, 'getStatusCode') ? $e->getStatusCode() : 500;
             $correlationId = CorrelationId::current();
 
-            [$code, $source, $message, $details] = match (true) {
-                $e instanceof \App\Exceptions\InvalidCredentialsException => [
-                    'INVALID_CREDENTIALS',
-                    'backend',
-                    $e->getMessage() ?? 'NIS/NIP atau password salah.',
-                    null,
-                ],
-                $e instanceof \App\Exceptions\AccountInactiveException => [
-                    'ACCOUNT_INACTIVE',
-                    'backend',
-                    $e->getMessage() ?? 'Akun Anda tidak aktif. Hubungi administrator.',
-                    null,
-                ],
-                $e instanceof \App\Exceptions\NisNotAvailableException => [
-                    'NIS_NOT_AVAILABLE',
-                    'backend',
-                    $e->getMessage() ?? 'NIS tidak tersedia atau sudah digunakan.',
-                    $e->errors(),
-                ],
-                $e instanceof \Illuminate\Validation\ValidationException => [
-                    'VALIDATION_ERROR',
-                    'backend',
-                    $e->getMessage() ?? 'Data yang dikirim tidak valid.',
-                    $e->errors(),
-                ],
-                $e instanceof \Illuminate\Auth\AuthenticationException => [
-                    'UNAUTHENTICATED',
-                    'backend',
-                    $e->getMessage() ?? 'Autentikasi gagal.',
-                    null,
-                ],
-                $e instanceof \Illuminate\Auth\Access\AuthorizationException => [
-                    'FORBIDDEN',
-                    'backend',
-                    $e->getMessage() ?? 'Akses ditolak.',
-                    null,
-                ],
-                $e instanceof \Illuminate\Database\Eloquent\ModelNotFoundException => [
-                    'NOT_FOUND',
-                    'backend',
-                    'Data tidak ditemukan.',
-                    null,
-                ],
-                $e instanceof \Illuminate\Http\Exceptions\ThrottleRequestsException => [
-                    'RATE_LIMITED',
-                    'backend',
-                    'Terlalu banyak percobaan masuk. Coba lagi dalam '.($e->getRetryAfter() ?? 60).' detik.',
-                    ['retry_after' => $e->getRetryAfter() ?? null],
-                ],
-                default => [
-                    'INTERNAL_ERROR',
-                    'backend',
-                    'Terjadi kesalahan pada server. Hubungi administrator dengan kode korelasi.',
-                    null,
-                ],
-            };
-
-            if ($e instanceof \Symfony\Component\HttpKernel\Exception\NotFoundHttpException) {
-                $code = 'NOT_FOUND';
-                $status = 404;
-                $source = 'backend';
-            }
-
+            // Always log with correlation context.
             Log::error('request.error', [
                 'correlation_id' => $correlationId,
                 'exception' => get_class($e),
@@ -112,38 +50,65 @@ return Application::configure(basePath: dirname(__DIR__))
                 'trace' => app()->environment('production') ? null : $e->getTraceAsString(),
             ]);
 
-            $envelope = \App\Exceptions\ErrorEnvelope::make(
-                $code,
-                $message,
-                $status,
-                $source,
-                $details,
-                $request->method().' '.$request->path(),
-                $correlationId,
-            );
-
-            // Unauthenticated (no identity) HTML requests still redirect to login.
-            if ($e instanceof \Illuminate\Auth\AuthenticationException
-                && ! $request->expectsJson()
-                && ! $request->header('X-Inertia')
-                && ! $request->is('api/*')) {
-                return redirect()->guest('login');
+            // Invalid credentials → 401 (never redirect to login).
+            if ($e instanceof \App\Exceptions\Authentication\InvalidCredentialsException) {
+                $envelope = \App\Exceptions\ErrorEnvelope::make(
+                    'INVALID_CREDENTIALS',
+                    $e->getMessage() ?? 'NIS/NIP atau password salah.',
+                    401,
+                    'backend',
+                    null,
+                    $request->method().' '.$request->path(),
+                    $correlationId,
+                );
+                if ($request->expectsJson() || $request->is('api/*') || $request->header('X-Inertia')) {
+                    return response()->json($envelope, 401);
+                }
+                return response($envelope['error']['message'], 401, [
+                    'Content-Type' => 'text/html; charset=utf-8',
+                    'X-Correlation-ID' => $correlationId,
+                ]);
             }
 
-            // JSON / API / Inertia requests receive the standardized envelope.
-            if ($request->expectsJson() || $request->is('api/*') || $request->header('X-Inertia')) {
-                return response()->json($envelope, $status);
+            // Inactive account → 403.
+            if ($e instanceof \App\Exceptions\AccountInactiveException) {
+                $envelope = \App\Exceptions\ErrorEnvelope::make(
+                    'ACCOUNT_INACTIVE',
+                    $e->getMessage() ?? 'Akun Anda tidak aktif. Hubungi administrator.',
+                    403,
+                    'backend',
+                    null,
+                    $request->method().' '.$request->path(),
+                    $correlationId,
+                );
+                if ($request->expectsJson() || $request->is('api/*') || $request->header('X-Inertia')) {
+                    return response()->json($envelope, 403);
+                }
+                return response($envelope['error']['message'], 403, [
+                    'Content-Type' => 'text/html; charset=utf-8',
+                    'X-Correlation-ID' => $correlationId,
+                ]);
             }
 
-            // HTML page requests render the Inertia error page with the same fields.
-            return Inertia::render('Errors/Error', [
-                'status' => $status,
-                'code' => $code,
-                'message' => $message,
-                'source' => $source,
-                'correlationId' => $correlationId,
-                'details' => $details,
-                'route' => $request->method().' '.$request->path(),
-            ])->status($status);
+            // Rate limit → JSON envelope for Inertia/JSON, default page otherwise.
+            if ($e instanceof \Illuminate\Http\Exceptions\ThrottleRequestsException) {
+                if ($request->expectsJson() || $request->is('api/*') || $request->header('X-Inertia')) {
+                    $envelope = \App\Exceptions\ErrorEnvelope::make(
+                        'RATE_LIMITED',
+                        'Terlalu banyak percobaan masuk. Coba lagi dalam '.($e->getRetryAfter() ?? 60).' detik.',
+                        429,
+                        'backend',
+                        ['retry_after' => $e->getRetryAfter() ?? null],
+                        $request->method().' '.$request->path(),
+                        $correlationId,
+                    );
+                    return response()->json($envelope, 429);
+                }
+                return null;
+            }
+
+            // Everything else: let Laravel handle it normally
+            // (validation redirect-back, default 403/404/500 pages, etc.).
+            return null;
         });
     })->create();

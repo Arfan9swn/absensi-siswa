@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Head, useForm, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
+import { useFormError } from '@/composables/useFormError';
 
 interface Schedule {
   id: number;
@@ -39,8 +40,10 @@ const form = useForm({
   })),
 });
 
+const { submit: formSubmit, errors, processing } = useFormError(form);
+
 const submit = () => {
-  form.post('/attendance/' + props.schedule.id, {
+  formSubmit('/attendance/' + props.schedule.id, {
     onSuccess: () => {
       router.get('/attendance');
     },

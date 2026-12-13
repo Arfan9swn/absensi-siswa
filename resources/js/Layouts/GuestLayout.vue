@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { Head, Link } from '@inertiajs/vue3';
+import ErrorToastHost from '@/Components/Errors/ErrorToastHost.vue';
 
 const props = defineProps<{
   title: string;
@@ -26,5 +27,7 @@ const props = defineProps<{
         &copy; {{ new Date().getFullYear() }} Absensi Siswa. Hak Cipta Dilindungi.
       </p>
     </div>
+
+    <ErrorToastHost />
   </div>
 </template>
