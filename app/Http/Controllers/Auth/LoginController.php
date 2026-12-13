@@ -7,12 +7,11 @@ namespace App\Http\Controllers\Auth;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Auth\StoreLoginRequest;
 use App\Models\User;
+use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\RateLimiter;
-use Illuminate\RateLimiting\Limit;
 
 class LoginController extends Controller
 {
@@ -48,13 +47,6 @@ class LoginController extends Controller
             'identifier' => $user?->identifier ?? $request->validated('phone'),
             'password' => $password,
         ], $request->filled('remember'))) {
-            RateLimiter::attempt(
-                $request->getClientIp(),
-                Limits::perMinute(5)->by($request->getClientIp()),
-                function () {
-                    return false;
-                }
-            );
 
             return back()
                 ->withInput()
