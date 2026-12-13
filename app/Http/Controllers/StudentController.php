@@ -42,9 +42,9 @@ class StudentController extends Controller
             $classes = ClassModel::with('major')->orderBy('name')->get(['id', 'name', 'major_id']);
         } elseif ($user->isGuru() && $user->teacher) {
             if ($user->teacher->is_homeroom) {
-                $classes = ClassModel::where('homeroom_teacher_id', $user->teacher->id)->get(['id', 'name', 'major_id']);
+                $classes = ClassModel::with('major')->where('homeroom_teacher_id', $user->teacher->id)->get(['id', 'name', 'major_id']);
             } elseif ($user->teacher->is_head_of_major && $user->teacher->major_id) {
-                $classes = ClassModel::where('major_id', $user->teacher->major_id)->get(['id', 'name', 'major_id']);
+                $classes = ClassModel::with('major')->where('major_id', $user->teacher->major_id)->get(['id', 'name', 'major_id']);
             }
         }
 
@@ -65,9 +65,9 @@ class StudentController extends Controller
             $classes = ClassModel::with('major')->orderBy('name')->get(['id', 'name', 'major_id']);
         } elseif ($user->isGuru() && $user->teacher) {
             if ($user->teacher->is_homeroom) {
-                $classes = ClassModel::where('homeroom_teacher_id', $user->teacher->id)->get(['id', 'name', 'major_id']);
+                $classes = ClassModel::with('major')->where('homeroom_teacher_id', $user->teacher->id)->get(['id', 'name', 'major_id']);
             } elseif ($user->teacher->is_head_of_major && $user->teacher->major_id) {
-                $classes = ClassModel::where('major_id', $user->teacher->major_id)->get(['id', 'name', 'major_id']);
+                $classes = ClassModel::with('major')->where('major_id', $user->teacher->major_id)->get(['id', 'name', 'major_id']);
             }
         }
 

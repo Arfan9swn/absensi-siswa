@@ -23,7 +23,7 @@ use Illuminate\Support\Carbon;
  * @property-read Teacher|null $teacher
  * @property-read Student|null $student
  */
-#[Fillable(['name', 'identifier', 'identifier_type', 'password', 'role', 'must_change_password'])]
+#[Fillable(['name', 'phone', 'identifier', 'identifier_type', 'password', 'role', 'must_change_password'])]
 #[Hidden(['password'])]
 
 

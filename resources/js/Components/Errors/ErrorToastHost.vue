@@ -1,10 +1,11 @@
 <script setup lang="ts">
-import { ref } from 'vue';
+import { reactive } from 'vue';
 import { useErrorStore, type ErrorToast } from '@/stores/errorStore';
 import SourceBadge from './SourceBadge.vue';
 
 const store = useErrorStore();
-const copied = ref<Set<string>>(new Set());
+const visibleToasts = store.visible;
+const copyResults = reactive(new Map<string, 'success' | 'error'>());
 
 const sourceIcon = (source: string): string => {
   switch (source) {
@@ -21,7 +22,7 @@ const sourceIcon = (source: string): string => {
   }
 };
 
-const copyDetail = (toast: ErrorToast): void => {
+const copyDetail = async (toast: ErrorToast): Promise<void> => {
   const payload = {
     message: toast.message,
     source: toast.source,
@@ -32,12 +33,15 @@ const copyDetail = (toast: ErrorToast): void => {
     timestamp: toast.timestamp,
     details: toast.details,
   };
-  navigator.clipboard
-    .writeText(JSON.stringify(payload, null, 2))
-    .then(() => {
-      copied.value.add(toast.id);
-      setTimeout(() => copied.value.delete(toast.id), 1500);
-    });
+
+  try {
+    await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+    copyResults.set(toast.id, 'success');
+  } catch {
+    copyResults.set(toast.id, 'error');
+  }
+
+  setTimeout(() => copyResults.delete(toast.id), 2000);
 };
 
 const statusVariant = (status?: number): string => {
@@ -66,7 +70,7 @@ const formatDetail = (value: unknown): string => {
   >
     <transition-group name="toast" class="flex flex-col gap-2">
       <div
-        v-for="toast in store.visible"
+        v-for="toast in visibleToasts"
         :key="toast.id"
         class="pointer-events-auto w-full max-w-sm rounded-lg shadow-lg border p-4 bg-white"
         :class="{
@@ -137,7 +141,7 @@ const formatDetail = (value: unknown): string => {
               class="text-xs flex items-center gap-1 text-indigo-600 hover:text-indigo-800"
               aria-label="Salin detail ke clipboard"
             >
-              <span>{{ copied.value?.has(toast.id) ? 'Detail disalin' : 'Salin Detail' }}</span>
+              <span>{{ copyResults.get(toast.id) === 'success' ? 'Detail disalin' : copyResults.get(toast.id) === 'error' ? 'Gagal menyalin' : 'Salin Detail' }}</span>
             </button>
             <button
               @click="store.dismiss(toast.id)"

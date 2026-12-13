@@ -32,6 +32,27 @@ it('registers a student and logs them in', function () {
     ]);
 });
 
+it('rejects registration when the NIS already belongs to an account', function () {
+    $class = ClassModel::factory()->create();
+    User::factory()->create([
+        'identifier' => '2425004',
+        'identifier_type' => 'nis',
+        'role' => 'siswa',
+    ]);
+
+    $response = $this->from('/register/siswa')->post('/register/siswa', [
+        'name' => 'Akun Duplikat',
+        'nis' => '2425004',
+        'class_id' => $class->id,
+        'password' => 'password123',
+        'confirm_password' => 'password123',
+    ]);
+
+    $response->assertSessionHasErrors('nis');
+    $this->assertDatabaseCount('users', 1);
+    $this->assertDatabaseCount('students', 0);
+});
+
 it('rejects registration with invalid class', function () {
     $response = $this->post('/register/siswa', [
         'name' => 'Siswa Baru',

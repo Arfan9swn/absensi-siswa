@@ -35,7 +35,7 @@ class StoreStudentRegisterRequest extends FormRequest
         return [
             'name.required' => 'Nama lengkap wajib diisi.',
             'nis.required' => 'NIS wajib diisi.',
-            'nis.unique' => 'NIS sudah digunakan.',
+            'nis.unique' => 'NIS sudah digunakan. Jika Anda sudah memiliki akun, silakan masuk.',
             'nis.max' => 'NIS terlalu panjang.',
             'class_id.required' => 'Kelas wajib dipilih.',
             'class_id.exists' => 'Kelas tidak valid.',

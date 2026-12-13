@@ -43,6 +43,21 @@ test('guru head of major can see students in their major only', function () {
         ->has('students.data', 2));
 });
 
+test('guru homeroom create page provides classes with major data for the dropdown', function () {
+    $guru = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->homeroom()->create(['user_id' => $guru->id]);
+    $class = ClassModel::factory()->create(['homeroom_teacher_id' => $teacher->id]);
+
+    $this->actingAs($guru);
+    $this->get(route('students.create'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Students/Create')
+            ->has('classes', 1)
+            ->where('classes.0.id', $class->id)
+            ->where('classes.0.major.code', $class->major->code));
+});
+
 test('guru without homeroom or major cannot create students', function () {
     $guru = User::factory()->guru()->create();
     Teacher::factory()->create(['user_id' => $guru->id]); // no homeroom, no major

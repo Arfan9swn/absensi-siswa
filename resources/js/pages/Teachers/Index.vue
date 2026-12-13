@@ -9,7 +9,7 @@ interface Major { id: number; code: string; name: string; }
 
 interface Teacher {
   id: number;
-  user: { id: number; name: string; email: string; };
+  user: { id: number; name: string; identifier: string; phone: string | null; };
   major: Major | null;
   is_homeroom: boolean;
   is_head_of_major: boolean;
@@ -28,7 +28,7 @@ const showDeleteModal = ref(false);
 const deletingTeacher = ref<Teacher | null>(null);
 
 const form = useForm({
-  name: '', email: '', password: '', password_confirmation: '',
+  name: '', nip: '', phone: '', password: '', password_confirmation: '',
   major_id: '', is_homeroom: false, is_head_of_major: false,
 });
 
@@ -37,7 +37,8 @@ const createTeacher = () => { router.get('/teachers/create'); };
 const editModal = (teacher: Teacher) => {
   editingTeacher.value = teacher;
   form.name = teacher.user.name;
-  form.email = teacher.user.email;
+  form.nip = teacher.user.identifier;
+  form.phone = teacher.user.phone ?? '';
   form.password = '';
   form.password_confirmation = '';
   form.major_id = teacher.major?.id || '';
@@ -121,7 +122,7 @@ const searchTeachers = () => {
           <thead class="bg-gray-50">
             <tr>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama</th>
-              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Email</th>
+              <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">NIP</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jurusan</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Peran</th>
               <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jadwal</th>
@@ -131,7 +132,7 @@ const searchTeachers = () => {
           <tbody class="bg-white divide-y divide-gray-200">
             <tr v-for="teacher in teachers.data" :key="teacher.id" class="hover:bg-gray-50">
               <td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ teacher.user.name }}</td>
-              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ teacher.user.email }}</td>
+              <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ teacher.user.identifier }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ teacher.major?.code }} - {{ teacher.major?.name || '-' }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">
                 <span v-if="teacher.is_head_of_major && teacher.is_homeroom" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium bg-purple-100 text-purple-800">Ketua Jurusan & Wali Kelas</span>
@@ -178,9 +179,9 @@ const searchTeachers = () => {
                       <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
                     </div>
                     <div class="mb-4">
-                      <label class="block text-sm font-medium text-gray-700">Email</label>
-                      <input v-model="form.email" type="email" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                      <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
+                      <label class="block text-sm font-medium text-gray-700">NIP</label>
+                      <input v-model="form.nip" type="text" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
+                      <p v-if="form.errors.nip" class="mt-1 text-sm text-red-600">{{ form.errors.nip }}</p>
                     </div>
                     <div class="mb-4">
                       <label class="block text-sm font-medium text-gray-700">Jurusan</label>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import { Head, useForm, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 
@@ -11,20 +11,20 @@ interface Major {
 
 interface Teacher {
   id: number;
-  user: { name: string };
+  name: string;
 }
 
-interface Class {
+interface ClassRecord {
   id: number;
   name: string;
   major: Major;
-  homeroom_teacher: Teacher | null;
+  homeroom_teacher: { id: number; user?: { name: string } } | null;
   students_count: number;
 }
 
 const props = defineProps<{
   classes: {
-    data: Class[];
+    data: ClassRecord[];
     current_page: number;
     last_page: number;
     per_page: number;
@@ -34,91 +34,205 @@ const props = defineProps<{
   teachers: Teacher[];
 }>();
 
-const search = ref('');
 const isCreating = ref(false);
 const isEditing = ref(false);
-const editingClass = ref<Class | null>(null);
+const editingClass = ref<ClassRecord | null>(null);
 
 const form = useForm({
   name: '',
-  major_id: '',
-  homeroom_teacher_id: '',
+  major_id: '' as number | '',
+  homeroom_teacher_id: '' as number | '',
 });
 
-const createModal = () => {
+const closeForm = () => {
+  isCreating.value = false;
+  isEditing.value = false;
+  editingClass.value = null;
   form.reset();
+  form.clearErrors();
+};
+
+const createModal = () => {
+  closeForm();
   isCreating.value = true;
 };
 
-const editModal = (cls: Class) => {
-  editingClass.value = cls;
-  form.name = cls.name;
-  form.major_id = cls.major.id;
-  form.homeroom_teacher_id = cls.homeroom_teacher?.id || '';
+const editModal = (classRecord: ClassRecord) => {
+  closeForm();
+  editingClass.value = classRecord;
+  form.name = classRecord.name;
+  form.major_id = classRecord.major.id;
+  form.homeroom_teacher_id = classRecord.homeroom_teacher?.id ?? '';
   isEditing.value = true;
 };
 
 const submit = () => {
   if (isCreating.value) {
-    form.post('/classes', { onSuccess: () => isCreating.value = false });
-  } else if (editingClass.value) {
-    form.put('/classes/' + editingClass.value.id, { onSuccess: () => { isEditing.value = false; editingClass.value = null; } });
+    form.post('/classes', { onSuccess: closeForm });
+    return;
+  }
+
+  if (isEditing.value && editingClass.value) {
+    form.put(`/classes/${editingClass.value.id}`, { onSuccess: closeForm });
   }
 };
 
-const confirmDelete = (cls: Class) => {
-  if (confirm(`Yakin ingin menghapus kelas ${cls.name}?`)) router.delete('/classes/' + cls.id);
+const confirmDelete = (classRecord: ClassRecord) => {
+  if (confirm(`Yakin ingin menghapus kelas ${classRecord.name}?`)) {
+    router.delete(`/classes/${classRecord.id}`);
+  }
 };
 </script>
 
 <template>
   <AppLayout title="Kelas">
-    <template #default>
-      <Head title="Kelas" />
+    <Head title="Kelas" />
 
-      <div class="mb-6 flex items-center justify-between">
-        <div><h1 class="text-2xl font-bold text-gray-900">Kelas</h1><p class="text-gray-600 mt-1">Kelola data kelas</p></div>
-        <button @click="createModal" class="btn-primary"><svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" /></svg>Tambah Kelas</button>
+    <div class="mb-6 flex items-center justify-between gap-4">
+      <div>
+        <h1 class="text-2xl font-bold text-gray-900">Kelas</h1>
+        <p class="mt-1 text-gray-600">Kelola data kelas</p>
+      </div>
+      <button
+        type="button"
+        @click="createModal"
+        class="inline-flex items-center gap-2 rounded-md bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+      >
+        <svg class="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+        </svg>
+        Tambah Kelas
+      </button>
+    </div>
+
+    <div class="overflow-hidden rounded-lg bg-white shadow">
+      <div class="overflow-x-auto">
+        <table class="min-w-full divide-y divide-gray-200">
+          <thead class="bg-gray-50">
+            <tr>
+              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Nama Kelas</th>
+              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Jurusan</th>
+              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Wali Kelas</th>
+              <th class="px-6 py-3 text-left text-xs font-medium uppercase tracking-wider text-gray-500">Jumlah Siswa</th>
+              <th class="px-6 py-3 text-right text-xs font-medium uppercase tracking-wider text-gray-500">Aksi</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200 bg-white">
+            <tr v-for="classRecord in props.classes.data" :key="classRecord.id" class="hover:bg-gray-50">
+              <td class="whitespace-nowrap px-6 py-4 text-sm font-medium text-gray-900">{{ classRecord.name }}</td>
+              <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-700">{{ classRecord.major.code }} - {{ classRecord.major.name }}</td>
+              <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-700">{{ classRecord.homeroom_teacher?.user?.name ?? '-' }}</td>
+              <td class="whitespace-nowrap px-6 py-4 text-sm text-gray-500">{{ classRecord.students_count }}</td>
+              <td class="whitespace-nowrap px-6 py-4 text-right text-sm font-medium">
+                <button type="button" @click="editModal(classRecord)" class="mr-4 text-indigo-600 hover:text-indigo-900">Edit</button>
+                <button type="button" @click="confirmDelete(classRecord)" class="text-red-600 hover:text-red-900">Hapus</button>
+              </td>
+            </tr>
+            <tr v-if="props.classes.data.length === 0">
+              <td colspan="5" class="px-6 py-12 text-center text-gray-500">Belum ada data kelas</td>
+            </tr>
+          </tbody>
+        </table>
       </div>
 
-      <div class="mb-6"><div class="relative max-w-md"><input v-model="search" @keyup.enter="searchClasses" type="text" placeholder="Cari kelas..." class="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500" /><svg class="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg></div></div>
-
-      <div class="bg-white shadow overflow-hidden sm:rounded-lg"><table class="min-w-full divide-y divide-gray-200"><thead class="bg-gray-50"><tr><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Nama Kelas</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jurusan</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Wali Kelas</th><th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Jumlah Siswa</th><th class="px-6 py-3 text-right text-xs font-medium text-gray-500 uppercase tracking-wider">Aksi</th></tr></thead><tbody class="bg-white divide-y divide-gray-200"><tr v-for="cls in classes.data" :key="cls.id" class="hover:bg-gray-50"><td class="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">{{ cls.name }}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ cls.major.code }} - {{ cls.major.name }}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ cls.homeroom_teacher?.user?.name || '-' }}</td><td class="px-6 py-4 whitespace-nowrap text-sm text-gray-500">{{ cls.students_count }}</td><td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium"><button @click="editModal(cls)" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</button><button @click="confirmDelete(cls)" class="text-red-600 hover:text-red-900">Hapus</button></td></tr><tr v-if="classes.data.length === 0"><td colspan="5" class="px-6 py-12 text-center text-gray-500">Belum ada data kelas</td></tr></tbody></table><div v-if="classes.last_page > 1" class="bg-white px-4 py-3 flex items-center justify-between border-t border-gray-200 sm:px-6"><div class="flex-1 flex justify-between sm:hidden"><button v-if="classes.current_page > 1" @click="router.get('/classes', { page: classes.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Previous</button><button v-if="classes.current_page < classes.last_page" @click="router.get('/classes', { page: classes.current_page + 1 }, { preserveScroll: true })" class="ml-3 relative inline-flex items-center px-4 py-2 border border-gray-300 text-sm font-medium rounded-md text-gray-700 bg-white hover:bg-gray-50">Next</button></div><div class="hidden sm:flex-1 sm:flex sm:items-center sm:justify-between"><div><p class="text-sm text-gray-700">Menampilkan <span class="font-medium">{{ (classes.current_page - 1) * classes.per_page + 1 }}</span> sampai <span class="font-medium">{{ Math.min(classes.current_page * classes.per_page, classes.total) }}</span> dari <span class="font-medium">{{ classes.total }}</span> hasil</p></div><div><nav class="isolate inline-flex -space-x-px rounded-md shadow-sm" aria-label="Pagination"><button v-if="classes.current_page > 1" @click="router.get('/classes', { page: classes.current_page - 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-l-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" /></svg></button><template v-for="i in Math.min(5, classes.last_page)" :key="i"><button :class="['relative inline-flex items-center px-4 py-2 border border-gray-300 bg-white text-sm font-medium', i === classes.current_page ? 'z-10 bg-indigo-50 text-indigo-600 border-indigo-500' : 'text-gray-500 hover:bg-gray-50']" @click="router.get('/classes', { page: i }, { preserveScroll: true })">{{ i }}</button></template><button v-if="classes.current_page < classes.last_page" @click="router.get('/classes', { page: classes.current_page + 1 }, { preserveScroll: true })" class="relative inline-flex items-center px-2 py-2 rounded-r-md border border-gray-300 bg-white text-sm font-medium text-gray-500 hover:bg-gray-50"><svg class="h-5 w-5" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" /></svg></button></nav></div></div></div></div>
-
-      <div v-if="isCreating" class="fixed inset-0 z-50 overflow-y-auto" @click.self="isCreating = false"><div class="flex min-h-full items-center justify-center p-4 text-center"><div class="fixed inset-0 bg-gray-500 bg-opacity-75 transition-opacity" aria-hidden="true"></div><span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span><div class="inline-block align-bottom bg-white rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full"><div class="bg-white px-4 pt-5 pb-4 sm:p-6 sm:pb-4"><div class="sm:flex sm:items-start"><div class="mt-3 text-center sm:mt-0 sm:ml-4 sm:text-left w-full"><h3 class="text-lg leading-6 font-medium text-gray-900">Tambah Kelas</h3><div class="mt-4"><div class="mb-4"><label class="block text-sm font-medium text-gray-700">Nama Kelas</label><input v-model="form.name" type="text" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm" />
-                      <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
-                    </div>
-                    <div class="mb-4">
-                      <label class="block text-sm font-medium text-gray-700">Jurusan</label>
-                      <select v-model="form.major_id" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                        <option value="">Pilih Jurusan</option>
-                        <option v-for="major in majors" :key="major.id" :value="major.id">{{ major.code }} - {{ major.name }}</option>
-                      </select>
-                      <p v-if="form.errors.major_id" class="mt-1 text-sm text-red-600">{{ form.errors.major_id }}</p>
-                    </div>
-                    <div class="mb-4">
-                      <label class="block text-sm font-medium text-gray-700">Wali Kelas</label>
-                      <select v-model="form.homeroom_teacher_id" class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm">
-                        <option value="">Pilih Wali Kelas</option>
-                        <option v-for="teacher in teachers" :key="teacher.id" :value="teacher.id">{{ teacher.user.name }}</option>
-                      </select>
-                      <p v-if="form.errors.homeroom_teacher_id" class="mt-1 text-sm text-red-600">{{ form.errors.homeroom_teacher_id }}</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              <div class="mt-5 sm:mt-4 sm:flex sm:flex-row-reverse">
-                <button type="button" @click="submit" :disabled="form.processing" class="btn-primary w-full inline-flex justify-center py-2 px-4 border border-transparent shadow-sm text-sm font-medium rounded-md text-white hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  {{ isCreating ? 'Simpan' : 'Perbarui' }}
-                </button>
-                <button type="button" @click="isCreating = false; isEditing = false; editingClass = null; form.reset()" class="btn-secondary w-full inline-flex justify-center py-2 px-4 border border-gray-300 shadow-sm text-sm font-medium rounded-md text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:ml-3 sm:w-auto">
-                  Batal
-                </button>
-              </div>
-            </div>
-          </div>
+      <div v-if="props.classes.last_page > 1" class="flex items-center justify-between border-t border-gray-200 px-4 py-3 sm:px-6">
+        <p class="text-sm text-gray-700">
+          Menampilkan {{ (props.classes.current_page - 1) * props.classes.per_page + 1 }} sampai
+          {{ Math.min(props.classes.current_page * props.classes.per_page, props.classes.total) }} dari {{ props.classes.total }} hasil
+        </p>
+        <div class="flex gap-2">
+          <button
+            v-if="props.classes.current_page > 1"
+            type="button"
+            @click="router.get('/classes', { page: props.classes.current_page - 1 }, { preserveScroll: true })"
+            class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          >Sebelumnya</button>
+          <button
+            v-if="props.classes.current_page < props.classes.last_page"
+            type="button"
+            @click="router.get('/classes', { page: props.classes.current_page + 1 }, { preserveScroll: true })"
+            class="rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 hover:bg-gray-50"
+          >Berikutnya</button>
         </div>
       </div>
-    </template>
+    </div>
+
+    <div v-if="isCreating || isEditing" class="fixed inset-0 z-50 overflow-y-auto" @click.self="closeForm">
+      <div class="flex min-h-full items-center justify-center p-4">
+        <div class="fixed inset-0 bg-gray-900/50" aria-hidden="true"></div>
+        <section
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="class-form-title"
+          class="relative z-10 w-full max-w-lg rounded-xl bg-white p-6 text-left shadow-xl sm:p-8"
+        >
+          <h2 id="class-form-title" class="text-xl font-semibold text-gray-900">
+            {{ isCreating ? 'Tambah Kelas' : 'Edit Kelas' }}
+          </h2>
+          <p class="mt-1 text-sm text-gray-600">Isi nama kelas, jurusan, dan wali kelas.</p>
+
+          <form class="mt-6 space-y-5" @submit.prevent="submit">
+            <div>
+              <label for="class-name" class="block text-sm font-medium text-gray-700">Nama Kelas</label>
+              <input
+                id="class-name"
+                v-model="form.name"
+                type="text"
+                required
+                maxlength="255"
+                placeholder="Contoh: X RPL 1"
+                class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                :class="{ 'border-red-500': form.errors.name }"
+              />
+              <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
+            </div>
+
+            <div>
+              <label for="class-major" class="block text-sm font-medium text-gray-700">Jurusan</label>
+              <select
+                id="class-major"
+                v-model="form.major_id"
+                required
+                class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                :class="{ 'border-red-500': form.errors.major_id }"
+              >
+                <option value="">Pilih Jurusan</option>
+                <option v-for="major in props.majors" :key="major.id" :value="major.id">{{ major.code }} - {{ major.name }}</option>
+              </select>
+              <p v-if="form.errors.major_id" class="mt-1 text-sm text-red-600">{{ form.errors.major_id }}</p>
+            </div>
+
+            <div>
+              <label for="class-homeroom" class="block text-sm font-medium text-gray-700">Wali Kelas</label>
+              <select
+                id="class-homeroom"
+                v-model="form.homeroom_teacher_id"
+                class="mt-1 block w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-sm text-gray-900 shadow-sm focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-500"
+                :class="{ 'border-red-500': form.errors.homeroom_teacher_id }"
+              >
+                <option value="">Pilih Wali Kelas (opsional)</option>
+                <option v-for="teacher in props.teachers" :key="teacher.id" :value="teacher.id">{{ teacher.name }}</option>
+              </select>
+              <p v-if="form.errors.homeroom_teacher_id" class="mt-1 text-sm text-red-600">{{ form.errors.homeroom_teacher_id }}</p>
+            </div>
+
+            <div class="flex flex-col-reverse gap-3 border-t border-gray-100 pt-5 sm:flex-row sm:justify-end">
+              <button
+                type="button"
+                @click="closeForm"
+                class="inline-flex justify-center rounded-md border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 shadow-sm hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2"
+              >Batal</button>
+              <button
+                type="submit"
+                :disabled="form.processing"
+                class="inline-flex justify-center rounded-md border border-transparent bg-indigo-600 px-4 py-2 text-sm font-medium text-white shadow-sm hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {{ form.processing ? 'Menyimpan...' : isCreating ? 'Simpan Kelas' : 'Simpan Perubahan' }}
+              </button>
+            </div>
+          </form>
+        </section>
+      </div>
+    </div>
   </AppLayout>
 </template>

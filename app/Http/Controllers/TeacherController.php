@@ -54,11 +54,15 @@ class TeacherController extends Controller
         $user = User::create([
             'name' => $validated['name'],
             'phone' => $validated['phone'],
+            'identifier' => $validated['nip'],
+            'identifier_type' => 'nip',
+            'password' => Hash::make($validated['password']),
             'role' => 'guru',
         ]);
 
         Teacher::create([
             'user_id' => $user->id,
+            'nip' => $validated['nip'],
             'major_id' => $validated['major_id'] ?? null,
             'is_homeroom' => $validated['is_homeroom'] ?? false,
             'is_head_of_major' => $validated['is_head_of_major'] ?? false,
@@ -85,12 +89,23 @@ class TeacherController extends Controller
 
         $validated = $request->validated();
 
-        $teacher->user->update([
+        $userChanges = [
             'name' => $validated['name'],
             'phone' => $validated['phone'],
-        ]);
+        ];
+
+        if (! empty($validated['nip'])) {
+            $userChanges['identifier'] = $validated['nip'];
+        }
+
+        if (! empty($validated['password'])) {
+            $userChanges['password'] = Hash::make($validated['password']);
+        }
+
+        $teacher->user->update($userChanges);
 
         $teacher->update([
+            'nip' => $validated['nip'] ?? $teacher->nip,
             'major_id' => $validated['major_id'] ?? null,
             'is_homeroom' => $validated['is_homeroom'] ?? false,
             'is_head_of_major' => $validated['is_head_of_major'] ?? false,

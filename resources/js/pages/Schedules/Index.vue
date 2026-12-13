@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Head, useForm, Link, router } from '@inertiajs/vue3';
+import { Head, useForm, Link, router, usePage } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 import { ref } from 'vue';
 import DeleteConfirmModal from '@/Components/DeleteConfirmModal.vue';
@@ -20,7 +20,8 @@ const props = defineProps<{
   classes: Class[]; subjects: Subject[]; teachers: Teacher[];
 }>();
 
-const search = ref('');
+const page = usePage();
+const isAdmin = page.props.auth?.user?.role === 'admin';
 const isEditing = ref(false);
 const editingSchedule = ref<Schedule | null>(null);
 const showDeleteModal = ref(false);
@@ -35,7 +36,7 @@ const days = [
   { value: 'kamis', label: 'Kamis' }, { value: 'jumat', label: 'Jumat' }, { value: 'sabtu', label: 'Sabtu' },
 ];
 
-const createSchedule = () => { router.get('/schedules/create'); };
+const createSchedule = () => { if (isAdmin) router.get('/schedules/create'); };
 
 const editModal = (schedule: Schedule) => {
   editingSchedule.value = schedule;
@@ -105,7 +106,7 @@ const searchSchedules = () => {
           <h1 class="text-2xl font-bold text-gray-900">Jadwal</h1>
           <p class="text-gray-600 mt-1">Kelola jadwal pelajaran</p>
         </div>
-        <button @click="createSchedule" class="inline-flex items-center gap-2 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
+        <button v-if="isAdmin" @click="createSchedule" class="inline-flex items-center gap-2 px-4 py-2 border border-transparent shadow-sm text-sm font-medium rounded-md text-white bg-indigo-600 hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500">
           Tambah Jadwal
         </button>
       </div>
@@ -137,8 +138,11 @@ const searchSchedules = () => {
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ dayLabels[schedule.day] }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-sm text-gray-900">{{ schedule.start_time.substring(0, 5) }} - {{ schedule.end_time.substring(0, 5) }}</td>
               <td class="px-6 py-4 whitespace-nowrap text-right text-sm font-medium">
-                <button @click="editModal(schedule)" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</button>
-                <button @click="openDeleteModal(schedule)" class="text-red-600 hover:text-red-900">Hapus</button>
+                <template v-if="isAdmin">
+                  <button @click="editModal(schedule)" class="text-indigo-600 hover:text-indigo-900 mr-4">Edit</button>
+                  <button @click="openDeleteModal(schedule)" class="text-red-600 hover:text-red-900">Hapus</button>
+                </template>
+                <span v-else class="text-gray-400">Lihat</span>
               </td>
             </tr>
             <tr v-if="schedules.data.length === 0"><td colspan="6" class="px-6 py-12 text-center text-gray-500">Belum ada data jadwal</td></tr>

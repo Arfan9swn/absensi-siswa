@@ -38,7 +38,7 @@ class StudentRegisterController extends Controller
                 'role' => 'siswa',
             ]);
 
-            // Link the pre-provisioned student record to the new user account
+            // Attach an existing student record, or create one for a new student.
             $student = Student::where('nis', $validated['nis'])->first();
             if ($student) {
                 $student->update(['user_id' => $user->id]);

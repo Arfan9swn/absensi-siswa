@@ -26,6 +26,8 @@ Route::middleware('guest')->group(function () {
 Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
+    Route::middleware('role:admin,guru')->get('schedules', [ScheduleController::class, 'index'])->name('schedules.index');
+
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
     Route::get('admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
     Route::get('guru/dashboard', [DashboardController::class, 'index'])->name('guru.dashboard');
@@ -37,7 +39,7 @@ Route::middleware('auth')->group(function () {
         Route::resource('classes', ClassController::class);
         Route::resource('teachers', TeacherController::class);
         Route::resource('subjects', SubjectController::class);
-        Route::resource('schedules', ScheduleController::class);
+        Route::resource('schedules', ScheduleController::class)->except(['index']);
     });
 
     // Students: admin + guru can view and create; admin only can update/delete

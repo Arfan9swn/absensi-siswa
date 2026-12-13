@@ -3,15 +3,15 @@ import { Head, useForm, Link, router } from '@inertiajs/vue3';
 import AppLayout from '@/Layouts/AppLayout.vue';
 
 interface TeacherForm {
-  name: string; email: string; password: string; password_confirmation: string;
-  major_id: string | number; is_homeroom: boolean; is_head_of_major: boolean; phone: string;
+  name: string; nip: string; phone: string; password: string; password_confirmation: string;
+  major_id: string | number; is_homeroom: boolean; is_head_of_major: boolean;
 }
 
 const props = defineProps<{ majors: Array<{ id: number; code: string; name: string }> }>();
 
 const form = useForm<TeacherForm>({
-  name: '', email: '', password: '', password_confirmation: '',
-  major_id: '', is_homeroom: false, is_head_of_major: false, phone: '',
+  name: '', nip: '', phone: '', password: '', password_confirmation: '',
+  major_id: '', is_homeroom: false, is_head_of_major: false,
 });
 
 const submit = () => {
@@ -42,9 +42,9 @@ const submit = () => {
                 <p v-if="form.errors.name" class="mt-1 text-sm text-red-600">{{ form.errors.name }}</p>
               </div>
               <div>
-                <label for="email" class="block text-sm font-medium text-gray-700">Email</label>
-                <input id="email" v-model="form.email" type="email" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" :class="{ 'border-red-500': form.errors.email }" />
-                <p v-if="form.errors.email" class="mt-1 text-sm text-red-600">{{ form.errors.email }}</p>
+                <label for="nip" class="block text-sm font-medium text-gray-700">NIP</label>
+                <input id="nip" v-model="form.nip" type="text" required class="mt-1 block w-full border border-gray-300 rounded-md shadow-sm py-2 px-3 focus:ring-indigo-500 focus:border-indigo-500" :class="{ 'border-red-500': form.errors.nip }" />
+                <p v-if="form.errors.nip" class="mt-1 text-sm text-red-600">{{ form.errors.nip }}</p>
               </div>
               <div>
                 <label for="phone" class="block text-sm font-medium text-gray-700">Nomor Telepon</label>

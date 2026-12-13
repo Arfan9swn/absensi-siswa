@@ -76,6 +76,74 @@ test('admin can access create pages', function () {
     }
 });
 
+test('admin can create a teacher account with NIP and password', function () {
+    $admin = makeAdmin();
+    $major = Major::factory()->create();
+
+    $this->actingAs($admin)
+        ->post(route('teachers.store'), [
+            'name' => 'Guru Baru',
+            'nip' => '198701012025011001',
+            'phone' => '081234567893',
+            'password' => 'SecurePass123',
+            'password_confirmation' => 'SecurePass123',
+            'major_id' => $major->id,
+            'is_homeroom' => false,
+            'is_head_of_major' => false,
+        ])
+        ->assertRedirect(route('teachers.index'));
+
+    $this->assertDatabaseHas('users', [
+        'name' => 'Guru Baru',
+        'identifier' => '198701012025011001',
+        'identifier_type' => 'nip',
+        'phone' => '081234567893',
+        'role' => 'guru',
+    ]);
+    $this->assertDatabaseHas('teachers', ['major_id' => $major->id]);
+    $this->assertTrue(\Illuminate\Support\Facades\Hash::check(
+        'SecurePass123',
+        \App\Models\User::where('identifier', '198701012025011001')->value('password'),
+    ));
+});
+
+test('admin can create a class with its major and homeroom teacher', function () {
+    $admin = makeAdmin();
+    $major = Major::factory()->create();
+    $teacherUser = User::factory()->guru()->create();
+    $teacher = Teacher::factory()->create(['user_id' => $teacherUser->id]);
+
+    $this->actingAs($admin)
+        ->post(route('classes.store'), [
+            'name' => 'X RPL 3',
+            'major_id' => $major->id,
+            'homeroom_teacher_id' => $teacher->id,
+        ])
+        ->assertRedirect(route('classes.index'));
+
+    $this->assertDatabaseHas('classes', [
+        'name' => 'X RPL 3',
+        'major_id' => $major->id,
+        'homeroom_teacher_id' => $teacher->id,
+    ]);
+});
+
+test('admin can update an existing class', function () {
+    $admin = makeAdmin();
+    $major = Major::factory()->create();
+    $class = ClassModel::factory()->create(['major_id' => $major->id, 'name' => 'X RPL 1']);
+
+    $this->actingAs($admin)
+        ->put(route('classes.update', $class), [
+            'name' => 'XI RPL 1',
+            'major_id' => $major->id,
+            'homeroom_teacher_id' => null,
+        ])
+        ->assertRedirect(route('classes.index'));
+
+    $this->assertDatabaseHas('classes', ['id' => $class->id, 'name' => 'XI RPL 1']);
+});
+
 test('admin CRUD store with valid data', function () {
     $u = makeAdmin();
     $this->actingAs($u);
@@ -101,6 +169,35 @@ test('admin CRUD store with valid data', function () {
 });
 
 // ---------- Guru ----------
+test('guru can view only their own schedules without schedule management routes', function () {
+    $guru = User::factory()->guru()->create(['identifier' => '198700000000001']);
+    $teacher = Teacher::factory()->create(['user_id' => $guru->id]);
+    $otherGuru = User::factory()->guru()->create(['identifier' => '198700000000002']);
+    $otherTeacher = Teacher::factory()->create(['user_id' => $otherGuru->id]);
+    $class = ClassModel::factory()->create();
+    $subject = Subject::factory()->create();
+    $assignedSchedule = Schedule::factory()->create([
+        'teacher_id' => $teacher->id,
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+    ]);
+    Schedule::factory()->create([
+        'teacher_id' => $otherTeacher->id,
+        'class_id' => $class->id,
+        'subject_id' => $subject->id,
+    ]);
+
+    $this->actingAs($guru)
+        ->get(route('schedules.index'))
+        ->assertOk()
+        ->assertInertia(fn ($page) => $page
+            ->component('Schedules/Index')
+            ->has('schedules.data', 1)
+            ->where('schedules.data.0.id', $assignedSchedule->id));
+
+    $this->get(route('schedules.create'))->assertForbidden();
+});
+
 test('guru can access attendance pages', function () {
     $u = makeGuru();
     $this->actingAs($u);
