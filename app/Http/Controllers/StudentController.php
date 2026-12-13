@@ -8,6 +8,7 @@ use App\Http\Requests\StudentRequest;
 use App\Models\ClassModel;
 use App\Models\Student;
 use App\Models\User;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Facades\Hash;
 use Inertia\Inertia;
@@ -15,6 +16,7 @@ use Inertia\Response;
 
 class StudentController extends Controller
 {
+    use AuthorizesRequests;
     public function index(): Response
     {
         $this->authorize('viewAny', Student::class);

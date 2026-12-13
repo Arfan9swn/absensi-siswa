@@ -6,12 +6,14 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\MajorRequest;
 use App\Models\Major;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class MajorController extends Controller
 {
+    use AuthorizesRequests;
     public function index(): Response
     {
         $this->authorize('viewAny', Major::class);

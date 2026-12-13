@@ -8,12 +8,14 @@ use App\Http\Requests\ClassRequest;
 use App\Models\ClassModel;
 use App\Models\Major;
 use App\Models\Teacher;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ClassController extends Controller
 {
+    use AuthorizesRequests;
     public function index(): Response
     {
         $this->authorize('viewAny', ClassModel::class);

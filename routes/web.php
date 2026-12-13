@@ -54,9 +54,4 @@ Route::middleware('auth')->group(function () {
     Route::middleware('role:siswa')->group(function () {
         Route::get('attendance/history', [AttendanceController::class, 'studentHistory'])->name('attendance.history');
     });
-
-    // Admin attendance recap
-    Route::middleware('role:admin')->group(function () {
-        Route::get('attendance/recap', [AttendanceController::class, 'recap'])->name('attendance.recap.admin');
-    });
 });

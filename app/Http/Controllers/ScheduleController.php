@@ -9,12 +9,14 @@ use App\Models\ClassModel;
 use App\Models\Schedule;
 use App\Models\Subject;
 use App\Models\Teacher;
+use Illuminate\Foundation\Auth\Access\AuthorizesRequests;
 use Illuminate\Http\RedirectResponse;
 use Inertia\Inertia;
 use Inertia\Response;
 
 class ScheduleController extends Controller
 {
+    use AuthorizesRequests;
     public function index(): Response
     {
         $this->authorize('viewAny', Schedule::class);
