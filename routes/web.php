@@ -27,6 +27,9 @@ Route::middleware('auth')->group(function () {
     Route::post('logout', [LoginController::class, 'destroy'])->name('logout');
 
     Route::get('dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::get('admin/dashboard', [DashboardController::class, 'index'])->name('admin.dashboard');
+    Route::get('guru/dashboard', [DashboardController::class, 'index'])->name('guru.dashboard');
+    Route::get('siswa/dashboard', [DashboardController::class, 'index'])->name('siswa.dashboard');
 
     // Admin only routes
     Route::middleware('role:admin')->group(function () {

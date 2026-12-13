@@ -38,11 +38,17 @@ class StudentRegisterController extends Controller
                 'role' => 'siswa',
             ]);
 
-            Student::create([
-                'user_id' => $user->id,
-                'class_id' => $validated['class_id'],
-                'nis' => $validated['nis'],
-            ]);
+            // Link the pre-provisioned student record to the new user account
+            $student = Student::where('nis', $validated['nis'])->first();
+            if ($student) {
+                $student->update(['user_id' => $user->id]);
+            } else {
+                Student::create([
+                    'user_id' => $user->id,
+                    'class_id' => $validated['class_id'],
+                    'nis' => $validated['nis'],
+                ]);
+            }
 
             return $user;
         });
