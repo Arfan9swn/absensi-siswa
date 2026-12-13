@@ -4,13 +4,17 @@ declare(strict_types=1);
 
 namespace Database\Seeders;
 
+use App\Models\Attendance;
 use App\Models\ClassModel;
 use App\Models\Major;
+use App\Models\Schedule;
 use App\Models\Student;
+use App\Models\Subject;
 use App\Models\Teacher;
 use App\Models\User;
 use Illuminate\Database\Console\Seeds\WithoutModelEvents;
 use Illuminate\Database\Seeder;
+use Illuminate\Support\Carbon;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,11 +22,47 @@ class DatabaseSeeder extends Seeder
 
     public function run(): void
     {
-        $this->createMajors();
-        $this->createClasses();
-        $this->createAdmin();
-        $this->createGuru();
-        $this->createSiswa();
+        $majors = $this->createMajors();
+        $classes = $this->createClasses($majors);
+        $admin = $this->createAdmin();
+        $teacher = $this->createTeacher($majors[0]);
+        $student = $this->createStudent($classes[0]);
+        $this->createSubjects();
+        $this->createSchedules($classes, $teacher);
+        $this->createAttendances($student);
+    }
+
+    private function createMajors(): array
+    {
+        $data = [
+            ['code' => 'RPL', 'name' => 'Rekayasa Perangkat Lunak'],
+            ['code' => 'TKJ', 'name' => 'Teknik Komputer dan Jaringan'],
+            ['code' => 'MM', 'name' => 'Multimedia'],
+        ];
+
+        return collect($data)->map(fn ($d) => Major::firstOrCreate(
+            ['code' => $d['code']],
+            ['name' => $d['name']],
+        ))->all();
+    }
+
+    private function createClasses(array $majors): array
+    {
+        $rpl = Major::where('code', 'RPL')->first();
+        $tkj = Major::where('code', 'TKJ')->first();
+        $mm = Major::where('code', 'MM')->first();
+
+        $data = [
+            ['name' => 'X RPL 1', 'major_id' => $rpl?->id],
+            ['name' => 'X RPL 2', 'major_id' => $rpl?->id],
+            ['name' => 'X TKJ 1', 'major_id' => $tkj?->id],
+            ['name' => 'X MM 1', 'major_id' => $mm?->id],
+        ];
+
+        return collect($data)->map(fn ($d) => ClassModel::firstOrCreate(
+            ['name' => $d['name']],
+            ['major_id' => $d['major_id'], 'homeroom_teacher_id' => null],
+        ))->all();
     }
 
     private function createAdmin(): User
@@ -39,9 +79,9 @@ class DatabaseSeeder extends Seeder
         );
     }
 
-    private function createGuru(): array
+    private function createTeacher(Major $major): User
     {
-        $guru = User::firstOrCreate(
+        $user = User::firstOrCreate(
             ['identifier' => '198502022010012002'],
             [
                 'name' => 'Guru BK',
@@ -53,21 +93,20 @@ class DatabaseSeeder extends Seeder
         );
 
         Teacher::firstOrCreate(
-            ['user_id' => $guru->id],
+            ['user_id' => $user->id],
             [
                 'nip' => '198502022010012002',
-                'major_id' => Major::inRandomOrder()->first()?->id ?? Major::factory()->create()->id,
+                'major_id' => $major->id,
+                'is_homeroom' => true,
+                'is_head_of_major' => false,
             ],
         );
 
-        return [$guru];
+        return $user;
     }
 
-    private function createSiswa(): array
+    private function createStudent(ClassModel $class): User
     {
-        $admin = User::where('identifier_type', 'nip')->first();
-        $class = ClassModel::inRandomOrder()->first() ?? ClassModel::factory()->create();
-
         $user = User::firstOrCreate(
             ['identifier' => '2425001'],
             [
@@ -87,54 +126,102 @@ class DatabaseSeeder extends Seeder
             ],
         );
 
-        return [$user];
+        return $user;
     }
 
-    private function createMajors(): array
+    private function createSubjects(): array
     {
-        $majors = [];
+        $data = [
+            ['code' => 'BIND', 'name' => 'Bahasa Indonesia'],
+            ['code' => 'BING', 'name' => 'Bahasa Inggris'],
+            ['code' => 'MTK', 'name' => 'Matematika'],
+            ['code' => 'IPA', 'name' => 'Ilmu Pengetahuan Alam'],
+            ['code' => 'IPS', 'name' => 'Ilmu Pengetahuan Sosial'],
+            ['code' => 'PKN', 'name' => 'Pendidikan Kewarganegaraan'],
+            ['code' => 'PJOK', 'name' => 'Pendidikan Jasmani, Olahraga, dan Kesehatan'],
+            ['code' => 'AGAMA', 'name' => 'Pendidikan Agama'],
+            ['code' => 'TI', 'name' => 'Teknologi Informasi'],
+        ];
 
-        $rpl = Major::firstOrCreate(
-            ['code' => 'RPL'],
-            ['name' => 'Rekayasa Perangkat Lunak'],
-        );
-        $majors[] = $rpl;
-
-        $tkj = Major::firstOrCreate(
-            ['code' => 'TKJ'],
-            ['name' => 'Teknik Komputer dan Jaringan'],
-        );
-        $majors[] = $tkj;
-
-        $mm = Major::firstOrCreate(
-            ['code' => 'MM'],
-            ['name' => 'Multimedia'],
-        );
-        $majors[] = $mm;
-
-        return $majors;
+        return collect($data)->map(fn ($d) => Subject::firstOrCreate(
+            ['code' => $d['code']],
+            ['name' => $d['name']],
+        ))->all();
     }
 
-    private function createClasses(): array
+    private function createSchedules(array $classes, User $teacher): void
     {
-        $classes = [];
+        $teacherModel = Teacher::where('user_id', $teacher->id)->first();
+        $subjects = Subject::all();
+        $days = ['senin', 'selasa', 'rabu', 'kamis', 'jumat'];
+        $times = [
+            ['start' => '07:00:00', 'end' => '08:00:00'],
+            ['start' => '08:00:00', 'end' => '09:00:00'],
+            ['start' => '09:00:00', 'end' => '10:00:00'],
+            ['start' => '10:00:00', 'end' => '11:00:00'],
+            ['start' => '11:00:00', 'end' => '12:00:00'],
+        ];
 
-        // RPL class
-        $rplMajor = Major::where('code', 'RPL')->first();
-        $cls1 = ClassModel::firstOrCreate(
-            ['name' => 'X RPL 1'],
-            ['major_id' => $rplMajor?->id, 'homeroom_teacher_id' => null],
-        );
-        $classes[] = $cls1;
+        if (! $teacherModel || $subjects->isEmpty()) {
+            return;
+        }
 
-        // TKJ class
-        $tkjMajor = Major::where('code', 'TKJ')->first();
-        $cls2 = ClassModel::firstOrCreate(
-            ['name' => 'X TKJ 1'],
-            ['major_id' => $tkjMajor?->id, 'homeroom_teacher_id' => null],
-        );
-        $classes[] = $cls2;
+        foreach ($classes as $class) {
+            foreach ($days as $index => $day) {
+                $subject = $subjects->get($index % $subjects->count());
+                $slot = $times[$index % count($times)];
 
-        return $classes;
+                Schedule::firstOrCreate(
+                    [
+                        'class_id' => $class->id,
+                        'day' => $day,
+                        'start_time' => $slot['start'],
+                    ],
+                    [
+                        'subject_id' => $subject->id,
+                        'teacher_id' => $teacherModel->id,
+                        'end_time' => $slot['end'],
+                    ],
+                );
+            }
+        }
+    }
+
+    private function createAttendances(User $student): void
+    {
+        $studentModel = Student::where('user_id', $student->id)->first();
+
+        if (! $studentModel) {
+            return;
+        }
+
+        $schedules = Schedule::where('class_id', $studentModel->class_id)
+            ->whereNotIn('day', ['sabtu', 'minggu'])
+            ->get();
+
+        $statuses = ['masuk', 'izin', 'sakit', 'dispen', 'tanpa_keterangan'];
+
+        $englishDays = [
+            'senin' => 'Monday',
+            'selasa' => 'Tuesday',
+            'rabu' => 'Wednesday',
+            'kamis' => 'Thursday',
+            'jumat' => 'Friday',
+        ];
+
+        foreach ($schedules as $schedule) {
+            $englishDay = $englishDays[$schedule->day] ?? 'Monday';
+            $date = Carbon::parse($englishDay.' next week')->toDateString();
+            Attendance::firstOrCreate(
+                [
+                    'student_id' => $studentModel->id,
+                    'schedule_id' => $schedule->id,
+                    'date' => $date,
+                ],
+                [
+                    'status' => $statuses[array_rand($statuses)],
+                ],
+            );
+        }
     }
 }
