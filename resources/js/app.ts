@@ -77,7 +77,7 @@ void createInertiaApp({
         resolvePageComponent(
             [`./Pages/${name}.vue`, `./Pages/${name}/index.vue`],
             import.meta.glob('./Pages/**/*.vue', { eager: true }),
-        ),
+        ).then((page: any) => page.default ?? page),
     setup({ el, App, props, plugin }) {
         return createApp({ render: () => h(App, props) })
             .use(plugin)
